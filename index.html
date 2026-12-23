@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elizer Care CRM - Quản lý Khách hàng & Chăm sóc Hậu mãi</title>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'] },
+          colors: {
+            obsidian: '#0b0f14',
+            surface: '#111820',
+            elevated: '#18222d',
+            crimson: {
+              DEFAULT: '#ef4444',
+              hover: '#dc2626',
+              soft: 'rgba(239, 68, 68, 0.14)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #0b0f14;
+      color: #f1f5f9;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    html.light body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Liquid Glass Crisp Surfaces (No heavy blur for snappy performance) */
+    .glass-panel {
+      background-color: #111820;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+    }
+    .glass-card {
+      background-color: #18222d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+    html.light .glass-panel {
+      background-color: #ffffff;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    html.light .glass-card {
+      background-color: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    html.light .text-slate-200 { color: #1e293b; }
+    html.light .text-slate-300 { color: #334155; }
+    html.light .text-slate-400 { color: #64748b; }
+    html.light .border-white\/10 { border-color: rgba(15,23,42,0.1); }
+    html.light .border-white\/5 { border-color: rgba(15,23,42,0.06); }
+    html.light .bg-obsidian { background-color: #f1f5f9; }
+    html.light .bg-surface { background-color: #ffffff; }
+    html.light .bg-elevated { background-color: #f8fafc; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(239, 68, 68, 0.5); }
+
+    /* Inputs */
+    .crm-input {
+      width: 100%;
+      background-color: #0b0f14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      color: #f8fafc;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .crm-input:focus { border-color: #ef4444; }
+    html.light .crm-input {
+      background-color: #ffffff;
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #0f172a;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.03));
+      color: #f87171;
+      border-left: 3px solid #ef4444;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge-overdue { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-soon { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-done { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-active { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-gray { background: rgba(100,116,139,0.18); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+
+    /* Mobile Touch & Safe Area Enhancements */
+    .safe-bottom { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
+    @media (max-width: 767px) {
+      .crm-input { font-size: 16px !important; padding: 0.65rem 0.85rem; } /* Prevent iOS auto-zoom */
+      button, select { touch-action: manipulation; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 antialiased">
+
+  <!-- MOBILE DRAWER OVERLAY -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleMobileMenu()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-surface border-r border-white/10 z-50 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/20">
+          <i data-lucide="droplets" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="font-bold text-sm leading-tight tracking-tight">ELIZER CARE</div>
+          <div class="text-[11px] text-slate-400">CRM Thanh Hóa v1.0</div>
+        </div>
+      </div>
+      <button onclick="toggleMobileMenu()" class="lg:hidden p-1.5 rounded-lg hover:bg-white/5 text-slate-400">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="sidebarNav" class="flex-1 overflow-y-auto py-3 px-2 space-y-1 text-sm"></nav>
+
+    <!-- Role Switcher (Demo RBAC) -->
+    <div class="p-3 border-t border-white/10 shrink-0">
+      <div class="glass-card p-2.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-red-400"></i> Quyền thử nghiệm (RBAC)
+        </div>
+        <select id="roleSwitcher" onchange="switchRole(this.value)" class="crm-input !py-1.5 !text-xs font-medium"></select>
+        <div id="roleDesc" class="text-[11px] text-slate-400 mt-1.5 leading-snug"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="lg:pl-64 min-h-screen flex flex-col pb-16 lg:pb-0">
+    <!-- TOP HEADER -->
+    <header class="h-16 sticky top-0 z-30 bg-surface/95 border-b border-white/10 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-elevated border border-white/10 text-slate-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="truncate">
+          <h1 id="pageTitle" class="font-bold text-base lg:text-lg truncate">Tổng quan (Dashboard)</h1>
+          <p id="pageSubtitle" class="text-[11px] text-slate-400 hidden sm:block">Trung tâm điều hành chăm sóc hậu mãi Elizer Thanh Hóa</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối" class="p-2 rounded-xl bg-elevated border border-white/10 hover:border-red-500/50 transition text-slate-300">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate('schedules')" class="relative p-2 rounded-xl bg-elevated border border-white/10 hover:border-red-500/50 transition text-slate-300" title="Cảnh báo bảo dưỡng">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="alertBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openModal('quickService')" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold shadow-lg shadow-red-600/20 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tạo phiếu dịch vụ
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto"></main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-surface/95 backdrop-blur border-t border-white/10 z-30 flex items-center justify-around px-1 pt-1.5 safe-bottom">
+    <button onclick="navigate('dashboard')" data-mob="dashboard" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] text-slate-400 p-1.5 min-w-[60px]">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Tổng quan</span>
+    </button>
+    <button onclick="navigate('customers')" data-mob="customers" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] text-slate-400 p-1.5 min-w-[60px]">
+      <i data-lucide="users" class="w-5 h-5"></i><span>Khách hàng</span>
+    </button>
+    <button onclick="navigate('schedules')" data-mob="schedules" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] text-slate-400 p-1.5 min-w-[60px]">
+      <i data-lucide="calendar-clock" class="w-5 h-5"></i><span>Bảo dưỡng</span>
+    </button>
+    <button onclick="navigate('tasks')" data-mob="tasks" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] text-slate-400 p-1.5 min-w-[60px]">
+      <i data-lucide="check-square" class="w-5 h-5"></i><span>Công việc</span>
+    </button>
+    <button onclick="toggleMobileMenu()" class="flex flex-col items-center gap-0.5 text-[10px] text-slate-400 p-1.5 min-w-[60px]">
+      <i data-lucide="grid" class="w-5 h-5"></i><span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- MOBILE FLOATING ACTION BUTTON (Quick Service Order) -->
+  <button onclick="openModal('quickService')" title="Tạo phiếu dịch vụ nhanh" class="sm:hidden fixed right-4 bottom-20 z-30 w-13 h-13 p-3.5 rounded-full bg-crimson hover:bg-crimson-hover text-white shadow-xl shadow-red-600/35 flex items-center justify-center active:scale-95 transition">
+    <i data-lucide="plus" class="w-6 h-6"></i>
+  </button>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/70 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div id="modalBox" class="glass-panel w-full max-w-2xl max-h-[92vh] rounded-b-none sm:rounded-b-2xl flex flex-col overflow-hidden shadow-2xl"></div>
+  </div>
+
+  <!-- DRAWER CONTAINER (Customer Profile) -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-[55] hidden justify-end">
+    <div id="drawerBox" class="bg-surface border-l border-white/10 w-full max-w-xl h-full flex flex-col shadow-2xl overflow-hidden"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, SEED DATA & STATE MANAGEMENT (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'elizer_care_crm_v1';
+    const TODAY = new Date('2026-12-23T08:00:00');
+    const formatDate = (dStr) => {
+      if (!dStr) return '—';
+      const d = new Date(dStr);
+      if (isNaN(d)) return dStr;
+      return d.toLocaleDateString('vi-VN');
+    };
+    const formatVND = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    const isoDate = (offsetDays = 0) => {
+      const d = new Date(TODAY);
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    };
+    const diffDays = (targetDateStr) => {
+      const t = new Date(targetDateStr + 'T00:00:00');
+      const now = new Date(TODAY.toISOString().split('T')[0] + 'T00:00:00');
+      return Math.round((t - now) / (1000 * 60 * 60 * 24));
+    };
+
+    const MENU_ITEMS = [
+      { id: 'dashboard', label: 'Tổng quan', icon: 'layout-dashboard', sub: 'Số liệu nhanh, cảnh báo và công việc cần xử lý' },
+      { id: 'customers', label: 'Khách hàng', icon: 'users', sub: 'Hồ sơ khách hàng, nguồn nước, công trình & liên hệ' },
+      { id: 'devices', label: 'Thiết bị', icon: 'cpu', sub: 'Quản lý từng hệ thống lọc, cấu hình, bảo hành & QR' },
+      { id: 'schedules', label: 'Lịch bảo dưỡng', icon: 'calendar-clock', sub: 'Chu kỳ tự động theo hạng mục: PP, UF, Muối, Vật liệu' },
+      { id: 'tasks', label: 'Công việc hôm nay', icon: 'clipboard-check', sub: 'Giao việc, lịch hẹn và 8 trạng thái xử lý' },
+      { id: 'services', label: 'Lịch sử dịch vụ', icon: 'file-text', sub: 'Phiếu bảo dưỡng điện tử, vật tư & xác nhận khách' },
+      { id: 'inventory', label: 'Kho vật tư', icon: 'package', sub: 'Nhập/xuất kho, tồn kho và trừ kho tự động' },
+      { id: 'reports', label: 'Báo cáo', icon: 'bar-chart-3', sub: 'Doanh thu dịch vụ, hiệu suất nhân viên & tồn kho' },
+      { id: 'staff', label: 'Nhân viên & phân quyền', icon: 'user-cog', sub: 'Tài khoản, vai trò RBAC & nhật ký thao tác' },
+      { id: 'settings', label: 'Cài đặt', icon: 'settings', sub: 'Chu kỳ mẫu, tin nhắn Zalo OA/SMS, sao lưu JSON' }
+    ];
+
+    const TASK_STATUSES = [
+      'Chưa liên hệ', 'Đã liên hệ', 'Khách đồng ý', 'Đã đặt lịch',
+      'Đang thực hiện', 'Đã hoàn thành', 'Khách từ chối', 'Hoãn lịch'
+    ];
+
+    function getSeedData() {
+      return {
+        currentRoleId: 'U-01',
+        settings: {
+          warnDaysBefore: 7,
+          urgentDaysBefore: 3,
+          templates: [
+            { id: 'T-01', item: 'Lõi PP', model: 'Tất cả model', cycleMonths: 3, note: 'Kiểm tra/thay lõi PP 5 micron theo độ đục nước' },
+            { id: 'T-02', item: 'Vệ sinh UF', model: 'EC-02Ultra / EC-03Ultra', cycleMonths: 6, note: 'Sục rửa màng UF, kiểm tra áp lực đầu ra' },
+            { id: 'T-03', item: 'Muối hoàn nguyên', model: 'ECO-02 / ECO-03 / Ultra', cycleMonths: 2, note: 'Kiểm tra mức muối thùng hoàn nguyên & bổ sung' },
+            { id: 'T-04', item: 'Vật liệu lọc', model: 'Hệ thống lọc tổng', cycleMonths: 24, note: 'Kiểm tra Cation, Than hoạt tính, Manfex' },
+            { id: 'T-05', item: 'Kiểm tra hệ thống', model: 'Heat Pump / Bơm', cycleMonths: 6, note: 'Kiểm tra rò rỉ, van tự động, tủ điện, áp lực' },
+            { id: 'T-06', item: 'Bảo dưỡng tổng thể', model: 'Tất cả thiết bị', cycleMonths: 12, note: 'Bảo dưỡng định kỳ toàn diện & đo TDS/pH' }
+          ],
+          smsTemplate: 'Chào anh/chị {ten_khach}, thiết bị {model} của gia đình đã đến hạn {hang_muc} (dự kiến: {ngay_den_han}). Elizer Thanh Hóa xin phép liên hệ đặt lịch kỹ thuật viên qua hỗ trợ ạ!'
+        },
+        staff: [
+          { id: 'U-01', name: 'Nguyễn Văn Hùng', role: 'Admin', phone: '0912345678', email: 'hung@elizerthanhhoa.vn', area: 'Toàn tỉnh', active: true },
+          { id: 'U-02', name: 'Trần Thị Mai', role: 'Quản lý', phone: '0987654321', email: 'mai@elizerthanhhoa.vn', area: 'TP Thanh Hóa / Sầm Sơn', active: true },
+          { id: 'U-03', name: 'Lê Minh Tuấn', role: 'Nhân viên', phone: '0934111222', email: 'tuan@elizerthanhhoa.vn', area: 'Sầm Sơn / Quảng Xương', active: true },
+          { id: 'U-04', name: 'Phạm Đức Anh', role: 'Nhân viên', phone: '0945333444', email: 'anh@elizerthanhhoa.vn', area: 'Bỉm Sơn / Hoằng Hóa', active: true }
+        ],
+        customers: [
+          {
+            id: 'KH-0001', name: 'Nguyễn Hoàng Nam', phone: '0913456789', phone2: '0913456780', zalo: '0913456789', email: 'nam.nh@gmail.com',
+            address: 'Số 12, Đường Hồ Xuân Hương, P. Trường Sơn, TP. Sầm Sơn, Thanh Hóa', area: 'Sầm Sơn', mapUrl: 'https://maps.google.com/?q=Sam+Son+Thanh+Hoa',
+            propertyType: 'Biệt thự', waterSource: 'Nước máy', waterNote: 'Độ cứng trung bình, hơi có mùi clo mùa hè',
+            installDate: '2025-11-15', handoverDate: '2025-11-18', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
+            status: 'Đang hoạt động', note: 'Khách VIP, thường ở nhà buổi sáng cuối tuần.'
+          },
+          {
+            id: 'KH-0002', name: 'Lê Thị Hương', phone: '0982334455', phone2: '', zalo: '0982334455', email: 'huongle.th@gmail.com',
+            address: 'Lô 24, Khu đô thị Vinhomes Star City, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Vinhomes+Star+City+Thanh+Hoa',
+            propertyType: 'Biệt thự', waterSource: 'Nước máy', waterNote: 'Nước sạch ổn định, lắp thêm bơm tăng áp',
+            installDate: '2026-01-10', handoverDate: '2026-01-12', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
+            status: 'Đang hoạt động', note: 'Ưu tiên gọi trước 1 ngày trước khi qua.'
+          },
+          {
+            id: 'KH-0003', name: 'Trịnh Văn Dũng', phone: '0904556677', phone2: '', zalo: '0904556677', email: '',
+            address: 'Thôn 4, Xã Hoằng Đức, Huyện Hoằng Hóa, Thanh Hóa', area: 'Hoằng Hóa', mapUrl: 'https://maps.google.com/?q=Hoang+Hoa+Thanh+Hoa',
+            propertyType: 'Nhà phố', waterSource: 'Nước giếng khoan', waterNote: 'Nhiễm sắt/phèn nhẹ, độ đục cao sau mưa',
+            installDate: '2025-06-20', handoverDate: '2025-06-22', consultant: 'Nguyễn Văn Hùng', technician: 'Phạm Đức Anh',
+            status: 'Đang hoạt động', note: 'Cần chú ý thay lõi PP và kiểm tra Manfex thường xuyên.'
+          },
+          {
+            id: 'KH-0004', name: 'Công ty CP Xây dựng Lam Sơn', phone: '02373888999', phone2: '0915667788', zalo: '0915667788', email: 'hcns@lamsoncons.vn',
+            address: 'Số 88, Đại lộ Lê Lợi, P. Đông Hương, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Dai+Lo+Le+Loi+Thanh+Hoa',
+            propertyType: 'Cơ quan', waterSource: 'Nước bể', waterNote: 'Bể ngầm lớn 20m3, dùng cho 45 nhân sự',
+            installDate: '2025-09-05', handoverDate: '2025-09-08', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
+            status: 'Đang hoạt động', note: 'Xuất hóa đơn VAT mỗi lần thay vật tư.'
+          },
+          {
+            id: 'KH-0005', name: 'Hoàng Minh Đức', phone: '0978112233', phone2: '', zalo: '0978112233', email: 'duc.bimson@gmail.com',
+            address: 'Số 45, Đường Trần Phú, P. Ba Đình, TX. Bỉm Sơn, Thanh Hóa', area: 'Bỉm Sơn', mapUrl: 'https://maps.google.com/?q=Bim+Son+Thanh+Hoa',
+            propertyType: 'Nhà phố', waterSource: 'Nước máy', waterNote: 'Khu vực đá vôi, cặn canxi bám nhanh',
+            installDate: '2026-12-02', handoverDate: '2026-12-04', consultant: 'Nguyễn Văn Hùng', technician: 'Phạm Đức Anh',
+            status: 'Mới lắp đặt', note: 'Khách hàng mới trong tháng 12/2026.'
+          },
+          {
+            id: 'KH-0006', name: 'Vũ Thị Ngọc', phone: '0936998877', phone2: '', zalo: '0936998877', email: '',
+            address: 'Căn 1208, Chung cư Tecco, P. Đông Vệ, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Tecco+Thanh+Hoa',
+            propertyType: 'Chung cư', waterSource: 'Nước máy', waterNote: 'Áp lực nước tầng cao vừa phải',
+            installDate: '2026-12-10', handoverDate: '2026-12-11', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
+            status: 'Mới lắp đặt', note: 'Cần chăm sóc sau lắp 7 ngày.'
+          }
+        ],
+        devices: [
+          {
+            id: 'TB-0001', customerId: 'KH-0001', model: 'EC-03Ultra', name: 'Hệ thống lọc tổng Biệt thự Sầm Sơn',
+            installDate: '2025-11-15', handoverDate: '2025-11-18', warrantyMonths: 36, warrantyNote: 'Bảo hành thân vỏ & van tự động 36 tháng',
+            waterSource: 'Nước máy', config: '3 cột Composite 1054; Vật liệu: Than hoạt tính, Cation, Sỏi đỡ; Màng UF 3000L/h; Đèn UV; Công suất 2.5m3/h',
+            aux: 'Bơm tăng áp Grundfos, tủ điện tự động, thùng muối 100L', status: 'Đang hoạt động',
+            configHistory: [{ date: '2025-11-18', by: 'Lê Minh Tuấn', note: 'Cấu hình lắp đặt ban đầu: 3 cột 1054 + UF + UV' }]
+          },
+          {
+            id: 'TB-0002', customerId: 'KH-0001', model: 'Heat Pump', name: 'Bơm nhiệt nước nóng trung tâm',
+            installDate: '2025-11-15', handoverDate: '2025-11-18', warrantyMonths: 24, warrantyNote: 'Bảo hành máy nén 24 tháng',
+            waterSource: 'Nước máy', config: 'Bình bảo ôn 300L, công suất nhiệt 5kW, cảm biến nhiệt tự động',
+            aux: 'Bơm tuần hoàn Wilo, van an toàn', status: 'Đang hoạt động',
+            configHistory: [{ date: '2025-11-18', by: 'Lê Minh Tuấn', note: 'Bàn giao vận hành ổn định 55°C' }]
+          },
+          {
+            id: 'TB-0003', customerId: 'KH-0002', model: 'EC-02Ultra', name: 'Lọc tổng Vinhomes Star City',
+            installDate: '2026-01-10', handoverDate: '2026-01-12', warrantyMonths: 36, warrantyNote: 'Bảo hành chính hãng Elizer',
+            waterSource: 'Nước máy', config: '2 cột Inox 304 1054; Cation + Than Ấn Độ; Màng UF; Công suất 2m3/h',
+            aux: 'Van tự động Runxin, thùng muối 70L', status: 'Đang hoạt động',
+            configHistory: [{ date: '2026-01-12', by: 'Lê Minh Tuấn', note: 'Lắp đặt hoàn thiện' }]
+          },
+          {
+            id: 'TB-0004', customerId: 'KH-0003', model: 'ECO-03', name: 'Lọc tổng khử phèn Hoằng Hóa',
+            installDate: '2025-06-20', handoverDate: '2025-06-22', warrantyMonths: 24, warrantyNote: 'Không bảo hành vật liệu tiêu hao',
+            waterSource: 'Nước giếng khoan', config: '3 cột 1054; Manfex khử sắt + Than hoạt tính + Cation; Lõi PP 20 inch',
+            aux: 'Bơm hút giếng, hệ trộn khí', status: 'Đang hoạt động',
+            configHistory: [{ date: '2025-06-22', by: 'Phạm Đức Anh', note: 'Cấu hình chuyên xử lý nước giếng nhiễm phèn' }]
+          },
+          {
+            id: 'TB-0005', customerId: 'KH-0003', model: 'RO', name: 'Máy lọc nước uống trực tiếp RO',
+            installDate: '2025-06-20', handoverDate: '2025-06-22', warrantyMonths: 12, warrantyNote: 'Bảo hành phần điện 12 tháng',
+            waterSource: 'Nước giếng khoan', config: '9 cấp lọc, màng RO 100GPD, bình áp 10L',
+            aux: 'Vòi Inox 304', status: 'Đang hoạt động',
+            configHistory: [{ date: '2025-06-22', by: 'Phạm Đức Anh', note: 'TDS đầu vào 180, sau lọc 12' }]
+          },
+          {
+            id: 'TB-0006', customerId: 'KH-0004', model: 'EC-03Ultra', name: 'Hệ thống lọc văn phòng Lam Sơn',
+            installDate: '2025-09-05', handoverDate: '2025-09-08', warrantyMonths: 36, warrantyNote: 'Hợp đồng bảo trì năm',
+            waterSource: 'Nước bể', config: '3 cột 1354; Công suất 4m3/h; UF công nghiệp; Đèn UV 55W',
+            aux: 'Tủ điện PLC, 2 bơm luân phiên', status: 'Đang hoạt động',
+            configHistory: [{ date: '2025-09-08', by: 'Lê Minh Tuấn', note: 'Nghiệm thu với phòng HCNS' }]
+          },
+          {
+            id: 'TB-0007', customerId: 'KH-0005', model: 'ECO-02', name: 'Lọc tổng làm mềm nước Bỉm Sơn',
+            installDate: '2026-12-02', handoverDate: '2026-12-04', warrantyMonths: 24, warrantyNote: 'Bảo hành 24 tháng',
+            waterSource: 'Nước máy', config: '2 cột 1054; Cation làm mềm + Than hoạt tính; Cốc lọc chặn PP 20 inch',
+            aux: 'Thùng muối 70L, van 3 ngả', status: 'Đang hoạt động',
+            configHistory: [{ date: '2026-12-04', by: 'Phạm Đức Anh', note: 'Lắp đặt mới' }]
+          },
+          {
+            id: 'TB-0008', customerId: 'KH-0006', model: 'RO', name: 'Máy lọc nước âm tủ bếp RO',
+            installDate: '2026-12-10', handoverDate: '2026-12-11', warrantyMonths: 12, warrantyNote: 'Bảo hành 12 tháng',
+            waterSource: 'Nước máy', config: '10 cấp lọc khoáng, màng RO Mỹ, tích hợp nóng nguội',
+            aux: 'Van khóa đầu nguồn', status: 'Đang hoạt động',
+            configHistory: [{ date: '2026-12-11', by: 'Lê Minh Tuấn', note: 'Bàn giao căn hộ 1208' }]
+          },
+          {
+            id: 'TB-0009', customerId: 'KH-0004', model: 'RO', name: 'Cây nước nóng lạnh RO tầng 3',
+            installDate: '2025-09-05', handoverDate: '2025-09-08', warrantyMonths: 12, warrantyNote: 'Bảo hành 12 tháng',
+            waterSource: 'Nước bể', config: 'Hệ RO 50L/h tích hợp cây nóng lạnh công nghiệp',
+            aux: 'Chân đế inox', status: 'Tạm ngừng',
+            configHistory: [{ date: '2026-11-20', by: 'Lê Minh Tuấn', note: 'Tạm ngừng do văn phòng cải tạo tầng 3' }]
+          }
+        ],
+        schedules: [
+          { id: 'LBD-001', deviceId: 'TB-0004', customerId: 'KH-0003', item: 'Lõi PP', cycleMonths: 3, expectedDate: isoDate(-6), actualDate: '', status: 'Chờ xử lý', note: 'Nước giếng sau mưa dễ bẩn lõi PP' },
+          { id: 'LBD-002', deviceId: 'TB-0001', customerId: 'KH-0001', item: 'Muối hoàn nguyên', cycleMonths: 2, expectedDate: isoDate(-2), actualDate: '', status: 'Chờ xử lý', note: 'Kiểm tra bổ sung 2 bao muối Ấn Độ' },
+          { id: 'LBD-003', deviceId: 'TB-0006', customerId: 'KH-0004', item: 'Vệ sinh UF', cycleMonths: 6, expectedDate: isoDate(0), actualDate: '', status: 'Chờ xử lý', note: 'Đến hạn hôm nay' },
+          { id: 'LBD-004', deviceId: 'TB-0003', customerId: 'KH-0002', item: 'Lõi PP', cycleMonths: 3, expectedDate: isoDate(3), actualDate: '', status: 'Chờ xử lý', note: 'Sắp đến hạn thay lõi PP' },
+          { id: 'LBD-005', deviceId: 'TB-0002', customerId: 'KH-0001', item: 'Kiểm tra hệ thống', cycleMonths: 6, expectedDate: isoDate(5), actualDate: '', status: 'Chờ xử lý', note: 'Kiểm tra áp lực và nhiệt độ' },
+          { id: 'LBD-006', deviceId: 'TB-0005', customerId: 'KH-0003', item: 'Vật liệu lọc', cycleMonths: 12, expectedDate: isoDate(18), actualDate: '', status: 'Chờ xử lý', note: 'Kiểm tra định kỳ' },
+          { id: 'LBD-007', deviceId: 'TB-0007', customerId: 'KH-0005', item: 'Muối hoàn nguyên', cycleMonths: 2, expectedDate: isoDate(40), actualDate: '', status: 'Chờ xử lý', note: 'Mới lắp tháng 12' },
+          { id: 'LBD-008', deviceId: 'TB-0001', customerId: 'KH-0001', item: 'Bảo dưỡng tổng thể', cycleMonths: 12, expectedDate: isoDate(-15), actualDate: isoDate(-14), status: 'Hoàn thành', note: 'Đã hoàn tất, hệ thống chạy êm' }
+        ],
+        tasks: [
+          { id: 'CV-001', customerId: 'KH-0003', deviceId: 'TB-0004', scheduleId: 'LBD-001', item: 'Thay lõi PP 20 inch', dueDate: isoDate(-6), appointment: isoDate(0) + ' 09:00', staffId: 'U-04', priority: 'Cao', status: 'Đã đặt lịch', note: 'Khách hẹn sáng nay' },
+          { id: 'CV-002', customerId: 'KH-0001', deviceId: 'TB-0001', scheduleId: 'LBD-002', item: 'Bổ sung muối hoàn nguyên', dueDate: isoDate(-2), appointment: isoDate(0) + ' 14:30', staffId: 'U-03', priority: 'Cao', status: 'Đang thực hiện', note: 'Mang theo 2 bao muối Ấn Độ' },
+          { id: 'CV-003', customerId: 'KH-0004', deviceId: 'TB-0006', scheduleId: 'LBD-003', item: 'Vệ sinh màng UF văn phòng', dueDate: isoDate(0), appointment: '', staffId: 'U-03', priority: 'Trung bình', status: 'Chưa liên hệ', note: 'Gọi chị Lan phòng HCNS' },
+          { id: 'CV-004', customerId: 'KH-0002', deviceId: 'TB-0003', scheduleId: 'LBD-004', item: 'Thay lõi PP', dueDate: isoDate(3), appointment: isoDate(2) + ' 10:00', staffId: 'U-03', priority: 'Trung bình', status: 'Khách đồng ý', note: '' },
+          { id: 'CV-005', customerId: 'KH-0006', deviceId: 'TB-0008', scheduleId: '', item: 'Chăm sóc sau lắp đặt 7 ngày', dueDate: isoDate(0), appointment: isoDate(0) + ' 16:00', staffId: 'U-02', priority: 'Thấp', status: 'Đã liên hệ', note: 'Hỏi thăm chất lượng nước' },
+          { id: 'CV-006', customerId: 'KH-0001', deviceId: 'TB-0001', scheduleId: 'LBD-008', item: 'Bảo dưỡng tổng thể năm', dueDate: isoDate(-15), appointment: isoDate(-14) + ' 09:00', staffId: 'U-03', priority: 'Cao', status: 'Đã hoàn thành', note: 'Khách hàng rất hài lòng' }
+        ],
+        inventory: [
+          { id: 'VT-01', code: 'PP-20', name: 'Lõi PP 20 inch 5 micron', unit: 'Lõi', costPrice: 45000, sellPrice: 120000, stock: 28, minStock: 10 },
+          { id: 'VT-02', code: 'CTO-20', name: 'Lõi Than CTO 20 inch', unit: 'Lõi', costPrice: 90000, sellPrice: 220000, stock: 14, minStock: 8 },
+          { id: 'VT-03', code: 'RO-100', name: 'Màng lọc RO 100GPD', unit: 'Cái', costPrice: 280000, sellPrice: 550000, stock: 6, minStock: 5 },
+          { id: 'VT-04', code: 'UF-3000', name: 'Màng UF 3000L/h Inox', unit: 'Bộ', costPrice: 1200000, sellPrice: 2200000, stock: 3, minStock: 3 },
+          { id: 'VT-05', code: 'MUOI-AD', name: 'Muối hoàn nguyên Ấn Độ (25kg)', unit: 'Bao', costPrice: 260000, sellPrice: 450000, stock: 5, minStock: 8 },
+          { id: 'VT-06', code: 'CATION', name: 'Hạt Cation làm mềm nước', unit: 'Lít', costPrice: 38000, sellPrice: 65000, stock: 120, minStock: 50 },
+          { id: 'VT-07', code: 'THAN-HT', name: 'Than hoạt tính gáo dừa', unit: 'Kg', costPrice: 28000, sellPrice: 55000, stock: 85, minStock: 40 },
+          { id: 'VT-08', code: 'MANFEX', name: 'Vật liệu khử sắt Manfex', unit: 'Kg', costPrice: 32000, sellPrice: 60000, stock: 15, minStock: 25 }
+        ],
+        inventoryTx: [
+          { id: 'GD-001', date: '2026-12-01', itemId: 'VT-05', type: 'Nhập', qty: 10, note: 'Nhập lô muối tháng 12', by: 'Trần Thị Mai' },
+          { id: 'GD-002', date: '2026-12-09', itemId: 'VT-01', type: 'Xuất', qty: 2, note: 'Xuất cho phiếu PDV-0001', by: 'Lê Minh Tuấn' },
+          { id: 'GD-003', date: '2026-12-12', itemId: 'VT-05', type: 'Xuất', qty: 2, note: 'Xuất cho phiếu PDV-0002', by: 'Phạm Đức Anh' }
+        ],
+        services: [
+          { id: 'PDV-0001', date: '2026-12-09', customerId: 'KH-0001', deviceId: 'TB-0001', staffId: 'U-03', item: 'Bảo dưỡng tổng thể', materials: [{ itemId: 'VT-01', qty: 2, price: 120000 }], total: 540000, labor: 300000, before: 'Lõi PP bám cặn', after: 'Nước trong, áp lực 2.5 bar', metrics: 'TDS: 85 | pH: 7.2', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0002', date: '2026-12-12', customerId: 'KH-0003', deviceId: 'TB-0004', staffId: 'U-04', item: 'Bổ sung muối hoàn nguyên', materials: [{ itemId: 'VT-05', qty: 2, price: 450000 }], total: 1050000, labor: 150000, before: 'Thùng muối cạn', after: 'Đã hoàn nguyên 1 chu kỳ', metrics: 'Độ cứng giảm rõ', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0003', date: '2026-11-22', customerId: 'KH-0004', deviceId: 'TB-0006', staffId: 'U-03', item: 'Kiểm tra hệ thống', materials: [{ itemId: 'VT-02', qty: 2, price: 220000 }], total: 740000, labor: 300000, before: 'Van tự động kẹt nhẹ', after: 'Vận hành bình thường', metrics: 'Áp lực 3.0 bar', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0004', date: '2026-10-18', customerId: 'KH-0002', deviceId: 'TB-0003', staffId: 'U-03', item: 'Vệ sinh UF', materials: [{ itemId: 'VT-01', qty: 1, price: 120000 }], total: 420000, labor: 300000, before: 'Lưu lượng giảm 15%', after: 'Lưu lượng đạt 100%', metrics: 'TDS: 72 | pH: 7.3', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0005', date: '2026-09-25', customerId: 'KH-0001', deviceId: 'TB-0002', staffId: 'U-04', item: 'Kiểm tra hệ thống', materials: [], total: 350000, labor: 350000, before: 'Kiểm tra định kỳ Heat Pump', after: 'Ổn định', metrics: 'Nhiệt độ 55°C', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0006', date: '2026-08-14', customerId: 'KH-0003', deviceId: 'TB-0005', staffId: 'U-04', item: 'Thay lõi RO', materials: [{ itemId: 'VT-03', qty: 1, price: 550000 }], total: 700000, labor: 150000, before: 'TDS cao 45', after: 'TDS đạt 12', metrics: 'TDS: 12', status: 'Hoàn thành', confirmed: true, photo: '' }
+        ],
+        logs: [
+          { time: '2026-12-23 08:15', user: 'Nguyễn Văn Hùng', action: 'Khởi tạo hệ thống Elizer Care CRM v1.0' },
+          { time: '2026-12-22 16:40', user: 'Trần Thị Mai', action: 'Phân công công việc CV-001 cho Lê Minh Tuấn' },
+          { time: '2026-12-12 11:20', user: 'Phạm Đức Anh', action: 'Hoàn thành phiếu dịch vụ PDV-0002 (KH-0003)' }
+        ]
+      };
+    }
+
+    let state = null;
+    let activePage = 'dashboard';
+    let chartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : getSeedData();
+      } catch (e) {
+        state = getSeedData();
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function addLog(action) {
+      const u = getCurrentUser();
+      const ts = new Date().toLocaleString('vi-VN', { hour12: false });
+      state.logs.unshift({ time: ts, user: u ? u.name : 'Hệ thống', action });
+      if (state.logs.length > 80) state.logs.pop();
+      saveState();
+    }
+    function getCurrentUser() {
+      return state.staff.find(s => s.id === state.currentRoleId) || state.staff[0];
+    }
+    function canDelete() {
+      return getCurrentUser().role === 'Admin';
+    }
+    function canViewRevenue() {
+      const r = getCurrentUser().role;
+      return r === 'Admin' || r === 'Quản lý';
+    }
+    function canManageSettings() {
+      return getCurrentUser().role === 'Admin';
+    }
+    function getCustomer(id) { return state.customers.find(c => c.id === id); }
+    function getDevice(id) { return state.devices.find(d => d.id === id); }
+    function getStaff(id) { return state.staff.find(s => s.id === id); }
+    function getInvItem(id) { return state.inventory.find(i => i.id === id); }
+
+    // Toast notification
+    function toast(msg, type = 'success') {
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/40 text-red-200',
+        info: 'bg-slate-900/95 border-white/15 text-slate-100'
+      };
+      el.className = `toast-enter pointer-events-auto border rounded-xl px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${type==='success'?'check-circle-2':type==='error'?'alert-circle':'info'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      document.getElementById('toastContainer').appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // Export CSV (UTF-8 BOM for Excel)
+    function exportCSV(filename, headers, rows) {
+      const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast(`Đã xuất tệp ${filename} (mở tốt bằng Excel)`);
+    }
+
+    // =========================================================================
+    // 2. LAYOUT, NAVIGATION, THEME & RBAC
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = MENU_ITEMS.map(item => `
+        <button onclick="navigate('${item.id}')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition text-left ${activePage === item.id ? 'active font-semibold' : ''}">
+          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">${item.label}</span>
+        </button>
+      `).join('');
+
+      const rs = document.getElementById('roleSwitcher');
+      rs.innerHTML = state.staff.map(s => `<option value="${s.id}" ${s.id === state.currentRoleId ? 'selected' : ''}>${s.name} (${s.role})</option>`).join('');
+      const u = getCurrentUser();
+      const desc = u.role === 'Admin' ? 'Toàn quyền hệ thống, xóa dữ liệu & cài đặt'
+        : u.role === 'Quản lý' ? 'Giao việc, xem báo cáo doanh thu, không xóa cứng'
+        : 'Cập nhật phiếu dịch vụ, không xem doanh thu/cài đặt';
+      document.getElementById('roleDesc').textContent = desc;
+
+      // Mobile nav highlight
+      document.querySelectorAll('.mob-nav').forEach(btn => {
+        const isAct = btn.getAttribute('data-mob') === activePage;
+        btn.classList.toggle('text-red-400', isAct);
+        btn.classList.toggle('text-slate-400', !isAct);
+      });
+
+      // Alert badge (overdue + due today)
+      const alertCount = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) <= 0).length;
+      const b = document.getElementById('alertBadge');
+      b.textContent = alertCount;
+      b.classList.toggle('hidden', alertCount === 0);
+
+      lucide.createIcons();
+    }
+
+    function switchRole(userId) {
+      state.currentRoleId = userId;
+      saveState();
+      const u = getCurrentUser();
+      toast(`Đã chuyển sang vai trò: ${u.name} (${u.role})`, 'info');
+      renderSidebar();
+      renderPage();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.classList.toggle('light');
+      html.classList.toggle('dark', !isLight);
+      const icon = document.getElementById('themeIcon');
+      icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      const s = document.getElementById('sidebar');
+      const o = document.getElementById('mobileOverlay');
+      const open = s.classList.contains('-translate-x-full');
+      s.classList.toggle('-translate-x-full', !open);
+      o.classList.toggle('hidden', !open);
+    }
+
+    function navigate(page) {
+      activePage = page;
+      const item = MENU_ITEMS.find(m => m.id === page);
+      document.getElementById('pageTitle').textContent = item ? item.label : 'Elizer Care CRM';
+      document.getElementById('pageSubtitle').textContent = item ? item.sub : '';
+      // Close mobile drawer
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobileOverlay').classList.add('hidden');
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scheduleBadge(s) {
+      if (s.status === 'Hoàn thành') return { cls: 'badge-done', label: 'Hoàn thành' };
+      if (s.status === 'Đã hủy') return { cls: 'badge-gray', label: 'Đã hủy' };
+      const d = diffDays(s.expectedDate);
+      if (d < 0) return { cls: 'badge-overdue', label: `Quá hạn ${Math.abs(d)} ngày` };
+      if (d === 0) return { cls: 'badge-overdue', label: 'Đến hạn hôm nay' };
+      if (d <= (state.settings.warnDaysBefore || 7)) return { cls: 'badge-soon', label: `Sắp đến hạn (${d} ngày)` };
+      return { cls: 'badge-active', label: `Còn ${d} ngày` };
+    }
+
+    // =========================================================================
+    // 3. PAGE ROUTER
+    // =========================================================================
+    function renderPage() {
+      const main = document.getElementById('mainContent');
+      switch (activePage) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'customers': renderCustomers(main); break;
+        case 'devices': renderDevices(main); break;
+        case 'schedules': renderSchedules(main); break;
+        case 'tasks': renderTasks(main); break;
+        case 'services': renderServices(main); break;
+        case 'inventory': renderInventory(main); break;
+        case 'reports': renderReports(main); break;
+        case 'staff': renderStaff(main); break;
+        case 'settings': renderSettings(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.1. DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderDashboard(el) {
+      const totalCust = state.customers.length;
+      const totalDev = state.devices.filter(d => d.status === 'Đang hoạt động').length;
+      const newCustMonth = state.customers.filter(c => (c.installDate || '').startsWith('2026-12')).length;
+      const overdue = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) < 0).length;
+      const dueToday = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) === 0).length;
+      const soon = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) > 0 && diffDays(s.expectedDate) <= state.settings.warnDaysBefore).length;
+
+      const tNotContact = state.tasks.filter(t => t.status === 'Chưa liên hệ').length;
+      const tScheduled = state.tasks.filter(t => t.status === 'Đã đặt lịch').length;
+      const tDoing = state.tasks.filter(t => t.status === 'Đang thực hiện').length;
+      const tDone = state.tasks.filter(t => t.status === 'Đã hoàn thành').length;
+
+      const lowStock = state.inventory.filter(i => i.stock <= i.minStock);
+      const alertScheds = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) <= 7)
+        .sort((a, b) => a.expectedDate.localeCompare(b.expectedDate)).slice(0, 5);
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-panel p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                <span>Tổng khách hàng</span>
+                <span class="p-2 rounded-xl bg-blue-500/15 text-blue-400"><i data-lucide="users" class="w-4 h-4"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2">${totalCust}</div>
+              <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3 h-3"></i> +${newCustMonth} khách mới tháng 12
+              </div>
+            </div>
+            <div class="glass-panel p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                <span>Thiết bị đang quản lý</span>
+                <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400"><i data-lucide="cpu" class="w-4 h-4"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2">${totalDev}</div>
+              <div class="text-[11px] text-slate-400 mt-1">Tổng ${state.devices.length} máy trong hệ thống</div>
+            </div>
+            <div class="glass-panel p-4 flex flex-col justify-between border-red-500/30">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                <span>Quá hạn / Hôm nay</span>
+                <span class="p-2 rounded-xl bg-red-500/15 text-red-400"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2 text-red-400">${overdue} <span class="text-base text-slate-400 font-normal">/ ${dueToday}</span></div>
+              <div class="text-[11px] text-red-300 mt-1">Cần ưu tiên liên hệ ngay</div>
+            </div>
+            <div class="glass-panel p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                <span>Sắp đến hạn (${state.settings.warnDaysBefore} ngày)</span>
+                <span class="p-2 rounded-xl bg-amber-500/15 text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2 text-amber-400">${soon}</div>
+              <div class="text-[11px] text-slate-400 mt-1">Nhắc khách đặt lịch sớm</div>
+            </div>
+          </div>
+
+          <!-- Task Status Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
+              <div class="w-2.5 h-10 rounded-full bg-slate-500"></div>
+              <div><div class="text-xs text-slate-400">Chưa liên hệ</div><div class="text-xl font-bold">${tNotContact}</div></div>
+            </div>
+            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
+              <div class="w-2.5 h-10 rounded-full bg-blue-500"></div>
+              <div><div class="text-xs text-slate-400">Đã đặt lịch</div><div class="text-xl font-bold">${tScheduled}</div></div>
+            </div>
+            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
+              <div class="w-2.5 h-10 rounded-full bg-amber-500"></div>
+              <div><div class="text-xs text-slate-400">Đang thực hiện</div><div class="text-xl font-bold">${tDoing}</div></div>
+            </div>
+            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
+              <div class="w-2.5 h-10 rounded-full bg-emerald-500"></div>
+              <div><div class="text-xs text-slate-400">Đã hoàn thành</div><div class="text-xl font-bold">${tDone}</div></div>
+            </div>
+          </div>
+
+          <!-- Chart + Alerts -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="glass-panel p-4 sm:p-5 xl:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="font-bold text-sm sm:text-base">Thống kê lượt bảo dưỡng & doanh thu</h2>
+                  <p class="text-xs text-slate-400">6 tháng gần nhất (2026)</p>
+                </div>
+                ${!canViewRevenue() ? '<span class="badge-gray text-[11px] px-2.5 py-1 rounded-full">Ẩn doanh thu (quyền Nhân viên)</span>' : ''}
+              </div>
+              <div class="h-64 sm:h-72 relative"><canvas id="dashChart"></canvas></div>
+            </div>
+
+            <div class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="font-bold text-sm flex items-center gap-1.5"><i data-lucide="bell-ring" class="w-4 h-4 text-red-400"></i> Cảnh báo bảo dưỡng</h2>
+                  <button onclick="navigate('schedules')" class="text-xs text-red-400 hover:underline">Xem tất cả</button>
+                </div>
+                <div class="space-y-2">
+                  ${alertScheds.length ? alertScheds.map(s => {
+                    const c = getCustomer(s.customerId);
+                    const d = getDevice(s.deviceId);
+                    const b = scheduleBadge(s);
+                    return `
+                      <div class="glass-card p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-semibold text-xs truncate">${c?.name || '—'} · ${s.item}</div>
+                          <div class="text-[11px] text-slate-400 truncate">${d?.model || ''} • Dự kiến: ${formatDate(s.expectedDate)}</div>
+                        </div>
+                        <span class="${b.cls} text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">${b.label}</span>
+                      </div>
+                    `;
+                  }).join('') : '<div class="text-xs text-slate-400">Không có lịch cảnh báo.</div>'}
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="font-bold text-sm flex items-center gap-1.5"><i data-lucide="package-x" class="w-4 h-4 text-amber-400"></i> Cảnh báo tồn kho thấp</h2>
+                  <button onclick="navigate('inventory')" class="text-xs text-amber-400 hover:underline">Kho vật tư</button>
+                </div>
+                <div class="space-y-1.5">
+                  ${lowStock.map(i => `
+                    <div class="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
+                      <span class="truncate pr-2">${i.name}</span>
+                      <span class="text-amber-400 font-semibold shrink-0">Còn ${i.stock} ${i.unit}</span>
+                    </div>
+                  `).join('') || '<div class="text-xs text-slate-400">Tồn kho ổn định.</div>'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Staff Schedule -->
+          <div class="glass-panel p-4 sm:p-5">
+            <h2 class="font-bold text-sm sm:text-base mb-3 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-red-400"></i> Lịch làm việc nhân viên hôm nay (${formatDate(isoDate(0))})</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+              ${state.staff.filter(st => st.active).map(st => {
+                const jobs = state.tasks.filter(t => t.staffId === st.id && t.status !== 'Đã hoàn thành' && t.status !== 'Khách từ chối');
+                return `
+                  <div class="glass-card p-3.5">
+                    <div class="flex items-center gap-2.5 mb-2.5">
+                      <div class="w-8 h-8 rounded-full bg-red-500/20 text-red-300 font-bold text-xs flex items-center justify-center">${st.name.split(' ').pop()[0]}</div>
+                      <div class="min-w-0">
+                        <div class="font-semibold text-xs truncate">${st.name}</div>
+                        <div class="text-[10px] text-slate-400">${st.role} · ${jobs.length} việc mở</div>
+                      </div>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${jobs.map(j => {
+                        const c = getCustomer(j.customerId);
+                        return `<div class="text-[11px] p-2 rounded-lg bg-obsidian border border-white/5">
+                          <div class="font-medium truncate">${j.item}</div>
+                          <div class="text-slate-400 truncate">${c?.name || ''} · ${j.status}</div>
+                        </div>`;
+                      }).join('') || '<div class="text-[11px] text-slate-500 italic">Trống lịch</div>'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Draw Chart.js
+      if (chartInstance) chartInstance.destroy();
+      const ctx = document.getElementById('dashChart').getContext('2d');
+      const months = ['T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
+      const counts = [6, 9, 8, 12, 11, 14];
+      const revenues = [4.2, 6.8, 5.9, 8.4, 7.6, 11.2];
+      const datasets = [{
+        label: 'Lượt bảo dưỡng',
+        data: counts,
+        backgroundColor: 'rgba(239, 68, 68, 0.75)',
+        borderRadius: 6,
+        yAxisID: 'y'
+      }];
+      if (canViewRevenue()) {
+        datasets.push({
+          label: 'Doanh thu (triệu đồng)',
+          data: revenues,
+          type: 'line',
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59,130,246,0.2)',
+          tension: 0.35,
+          fill: false,
+          yAxisID: 'y1'
+        });
+      }
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: months, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Be Vietnam Pro', size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y1: { position: 'right', display: canViewRevenue(), ticks: { color: '#60a5fa' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.2. CUSTOMERS
+    // -------------------------------------------------------------------------
+    let custFilter = { q: '', area: '', water: '', status: '' };
+    function renderCustomers(el) {
+      const areas = [...new Set(state.customers.map(c => c.area))];
+      const list = state.customers.filter(c => {
+        const matchQ = !custFilter.q || `${c.id} ${c.name} ${c.phone} ${c.address}`.toLowerCase().includes(custFilter.q.toLowerCase());
+        const matchA = !custFilter.area || c.area === custFilter.area;
+        const matchW = !custFilter.water || c.waterSource === custFilter.water;
+        const matchS = !custFilter.status || c.status === custFilter.status;
+        return matchQ && matchA && matchW && matchS;
+      });
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="glass-panel p-4 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                <input value="${custFilter.q}" oninput="custFilter.q=this.value;renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" placeholder="Tìm tên, SĐT, mã, địa chỉ..." class="crm-input !pl-9" />
+              </div>
+              <select onchange="custFilter.area=this.value;renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="crm-input">
+                <option value="">Tất cả khu vực</option>
+                ${areas.map(a => `<option value="${a}" ${custFilter.area===a?'selected':''}>${a}</option>`).join('')}
+              </select>
+              <select onchange="custFilter.water=this.value;renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="crm-input">
+                <option value="">Tất cả nguồn nước</option>
+                ${['Nước máy','Nước giếng khoan','Nước bể','Khác'].map(w => `<option value="${w}" ${custFilter.water===w?'selected':''}>${w}</option>`).join('')}
+              </select>
+              <select onchange="custFilter.status=this.value;renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="crm-input">
+                <option value="">Tất cả trạng thái</option>
+                ${['Đang hoạt động','Mới lắp đặt','Ngừng sử dụng'].map(s => `<option value="${s}" ${custFilter.status===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="exportCustomersCSV()" class="px-3 py-2 rounded-xl bg-elevated border border-white/10 hover:border-white/25 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Xuất Excel
+              </button>
+              <button onclick="openModal('customer')" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm khách hàng
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-panel overflow-hidden">
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-elevated text-slate-400 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="p-3.5">Mã KH</th>
+                    <th class="p-3.5">Khách hàng</th>
+                    <th class="p-3.5">Khu vực / Công trình</th>
+                    <th class="p-3.5">Nguồn nước</th>
+                    <th class="p-3.5">Thiết bị</th>
+                    <th class="p-3.5">Trạng thái</th>
+                    <th class="p-3.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${list.map(c => {
+                    const devCount = state.devices.filter(d => d.customerId === c.id).length;
+                    return `
+                      <tr class="hover:bg-white/[0.02] transition">
+                        <td class="p-3.5 font-mono text-red-400 font-semibold">${c.id}</td>
+                        <td class="p-3.5">
+                          <div class="font-semibold text-sm cursor-pointer hover:text-red-400" onclick="openCustomerDrawer('${c.id}')">${c.name}</div>
+                          <div class="text-slate-400">${c.phone} ${c.zalo ? '· Zalo' : ''}</div>
+                        </td>
+                        <td class="p-3.5">
+                          <div class="font-medium">${c.area}</div>
+                          <div class="text-slate-400">${c.propertyType}</div>
+                        </td>
+                        <td class="p-3.5">${c.waterSource}</td>
+                        <td class="p-3.5"><span class="badge-active px-2 py-0.5 rounded-full font-semibold">${devCount} máy</span></td>
+                        <td class="p-3.5"><span class="${c.status==='Đang hoạt động'?'badge-done':c.status==='Mới lắp đặt'?'badge-active':'badge-gray'} px-2 py-0.5 rounded-full">${c.status}</span></td>
+                        <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                          <button onclick="openCustomerDrawer('${c.id}')" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10" title="Xem hồ sơ"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                          <button onclick="openModal('customer','${c.id}')" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10" title="Sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          ${canDelete() ? `<button onclick="deleteCustomer('${c.id}')" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') || `<tr><td colspan="7" class="p-8 text-center text-slate-400">Không tìm thấy khách hàng phù hợp.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Card View -->
+            <div class="md:hidden divide-y divide-white/10">
+              ${list.map(c => {
+                const devCount = state.devices.filter(d => d.customerId === c.id).length;
+                return `
+                  <div class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div onclick="openCustomerDrawer('${c.id}')" class="min-w-0 cursor-pointer">
+                        <div class="text-[11px] font-mono text-red-400 font-semibold">${c.id}</div>
+                        <div class="font-bold text-sm truncate">${c.name}</div>
+                        <div class="text-xs text-slate-400">${c.phone} · ${c.area}</div>
+                      </div>
+                      <span class="${c.status==='Đang hoạt động'?'badge-done':c.status==='Mới lắp đặt'?'badge-active':'badge-gray'} text-[10px] px-2 py-0.5 rounded-full shrink-0">${c.status}</span>
+                    </div>
+                    <div class="text-xs text-slate-300 flex flex-wrap gap-2">
+                      <span class="bg-obsidian px-2 py-1 rounded-lg border border-white/5">${c.propertyType}</span>
+                      <span class="bg-obsidian px-2 py-1 rounded-lg border border-white/5">${c.waterSource}</span>
+                      <span class="badge-active px-2 py-1 rounded-lg font-semibold">${devCount} máy</span>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                      <a href="tel:${c.phone}" class="flex-1 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Gọi</a>
+                      <button onclick="openCustomerDrawer('${c.id}')" class="flex-1 py-2 rounded-xl bg-elevated border border-white/10 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Hồ sơ</button>
+                      <button onclick="openModal('customer','${c.id}')" class="p-2 rounded-xl bg-elevated border border-white/10"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || `<div class="p-8 text-center text-xs text-slate-400">Không tìm thấy khách hàng phù hợp.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCustomersCSV() {
+      exportCSV('Elizer_KhachHang.csv',
+        ['Mã KH','Họ tên','SĐT','Zalo','Địa chỉ','Khu vực','Công trình','Nguồn nước','Ngày lắp','Trạng thái'],
+        state.customers.map(c => [c.id,c.name,c.phone,c.zalo,c.address,c.area,c.propertyType,c.waterSource,c.installDate,c.status])
+      );
+    }
+
+    function deleteCustomer(id) {
+      if (!canDelete()) return toast('Chỉ Admin mới có quyền xóa khách hàng!', 'error');
+      const c = getCustomer(id);
+      state.customers = state.customers.filter(x => x.id !== id);
+      addLog(`Xóa hồ sơ khách hàng ${id} (${c?.name})`);
+      renderPage();
+      toast(`Đã xóa khách hàng ${id}`);
+    }
+
+    function openCustomerDrawer(custId) {
+      const c = getCustomer(custId);
+      if (!c) return;
+      const devs = state.devices.filter(d => d.customerId === custId);
+      const hist = state.services.filter(s => s.customerId === custId);
+      const drawer = document.getElementById('drawerBox');
+      drawer.innerHTML = `
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-mono text-red-400">${c.id}</div>
+            <h3 class="font-bold text-lg">${c.name}</h3>
+          </div>
+          <button onclick="closeDrawer()" class="p-2 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+          <div class="glass-card p-3.5 space-y-2">
+            <div class="flex justify-between"><span class="text-slate-400">Số điện thoại:</span><span class="font-semibold">${c.phone} ${c.phone2 ? `/ ${c.phone2}` : ''}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Địa chỉ:</span><span class="text-right max-w-[65%]">${c.address}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Công trình / Nguồn nước:</span><span>${c.propertyType} · ${c.waterSource}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Ghi chú nước:</span><span class="text-right max-w-[65%]">${c.waterNote || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Lắp đặt / Bàn giao:</span><span>${formatDate(c.installDate)} / ${formatDate(c.handoverDate)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Nhân viên:</span><span>TV: ${c.consultant} | KT: ${c.technician}</span></div>
+            ${c.mapUrl ? `<a href="${c.mapUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-blue-400 hover:underline mt-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Mở Google Maps</a>` : ''}
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm">Thiết bị đã lắp đặt (${devs.length})</h4>
+              <button onclick="closeDrawer();openModal('device',null,'${c.id}')" class="text-xs text-red-400 hover:underline">+ Thêm thiết bị</button>
+            </div>
+            <div class="space-y-2">
+              ${devs.map(d => `
+                <div class="glass-card p-3">
+                  <div class="flex items-center justify-between">
+                    <div class="font-semibold text-sm">${d.model} <span class="text-[10px] font-mono text-slate-400">${d.id}</span></div>
+                    <button onclick="showQRModal('${d.id}')" class="text-xs px-2 py-1 rounded-lg bg-elevated border border-white/10 hover:border-red-400 flex items-center gap-1"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR</button>
+                  </div>
+                  <div class="text-slate-400 mt-1">${d.config}</div>
+                </div>
+              `).join('') || '<div class="text-slate-400">Chưa có thiết bị.</div>'}
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm mb-2">Lịch sử dịch vụ (${hist.length})</h4>
+            <div class="space-y-2">
+              ${hist.map(h => `
+                <div class="glass-card p-3">
+                  <div class="flex justify-between font-semibold"><span>${h.id} · ${h.item}</span><span class="text-emerald-400">${formatVND(h.total)}</span></div>
+                  <div class="text-slate-400 mt-0.5">${formatDate(h.date)} · ${h.after}</div>
+                </div>
+              `).join('') || '<div class="text-slate-400">Chưa có lịch sử dịch vụ.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('drawerBackdrop').classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('drawerBackdrop').classList.remove('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.3. DEVICES
+    // -------------------------------------------------------------------------
+    function renderDevices(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm text-slate-400">Tổng cộng <strong class="text-white">${state.devices.length}</strong> thiết bị gắn với hồ sơ khách hàng</div>
+            <button onclick="openModal('device')" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Thêm thiết bị
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${state.devices.map(d => {
+              const c = getCustomer(d.customerId);
+              return `
+                <div class="glass-panel p-4 flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] font-mono text-red-400 font-semibold">${d.id} · Bảo hành ${d.warrantyMonths} tháng</div>
+                      <h3 class="font-bold text-base">${d.model}</h3>
+                      <div class="text-xs text-slate-400">${d.name || ''}</div>
+                    </div>
+                    <span class="${d.status==='Đang hoạt động'?'badge-done':'badge-gray'} text-[10px] px-2 py-0.5 rounded-full shrink-0">${d.status}</span>
+                  </div>
+                  <div class="text-xs space-y-1 text-slate-300 bg-obsidian rounded-xl p-3 border border-white/5">
+                    <div><span class="text-slate-400">Chủ sở hữu:</span> <strong class="cursor-pointer hover:text-red-400" onclick="openCustomerDrawer('${d.customerId}')">${c?.name || '—'}</strong></div>
+                    <div><span class="text-slate-400">Nguồn nước:</span> ${d.waterSource}</div>
+                    <div><span class="text-slate-400">Cấu hình:</span> ${d.config}</div>
+                    <div><span class="text-slate-400">Phụ trợ:</span> ${d.aux || '—'}</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 mt-auto gap-2">
+                    <button onclick="showQRModal('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-white/10 hover:border-red-400 text-xs font-medium flex items-center gap-1.5">
+                      <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Mã QR
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="openModal('deviceConfig','${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-elevated border border-white/10 hover:border-white/25 text-xs font-medium" title="Lịch sử cấu hình">Lịch sử (${d.configHistory?.length || 1})</button>
+                      <button onclick="openModal('device','${d.id}')" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function showQRModal(devId) {
+      const d = getDevice(devId);
+      const c = getCustomer(d.customerId);
+      // Deterministic decorative SVG QR pattern based on device id
+      let cells = '';
+      const seed = devId.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+      for (let r = 0; r < 11; r++) {
+        for (let col = 0; col < 11; col++) {
+          const isCorner = (r < 3 && col < 3) || (r < 3 && col > 7) || (r > 7 && col < 3);
+          const on = isCorner || ((r * 13 + col * 7 + seed) % 3 === 0);
+          if (on) cells += `<rect x="${col * 12 + 14}" y="${r * 12 + 14}" width="10" height="10" rx="2" fill="#0f172a"/>`;
+        }
+      }
+      openCustomModal(`
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <h3 class="font-bold">Mã QR thiết bị: ${d.id}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-6 flex flex-col items-center text-center gap-4">
+          <div class="bg-white p-3 rounded-2xl shadow-xl">
+            <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+              <rect width="160" height="160" fill="#ffffff"/>
+              ${cells}
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-lg">${d.model}</div>
+            <div class="text-xs text-slate-400">${c?.name || ''} · ${c?.phone || ''}</div>
+            <div class="text-[11px] text-amber-400 mt-1">Lưu ý bảo mật: Yêu cầu đăng nhập kỹ thuật viên khi quét để xem dữ liệu nội bộ.</div>
+          </div>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i> In tem QR dán máy
+          </button>
+        </div>
+      `);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.4. MAINTENANCE SCHEDULES
+    // -------------------------------------------------------------------------
+    function renderSchedules(el) {
+      const sorted = [...state.schedules].sort((a, b) => a.expectedDate.localeCompare(b.expectedDate));
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-400 flex flex-wrap gap-2">
+              <span class="badge-overdue px-2.5 py-0.5 rounded-full whitespace-nowrap">Đỏ: Quá hạn</span>
+              <span class="badge-soon px-2.5 py-0.5 rounded-full whitespace-nowrap">Cam: Sắp đến hạn</span>
+              <span class="badge-done px-2.5 py-0.5 rounded-full whitespace-nowrap">Xanh: Hoàn thành</span>
+              <span class="badge-gray px-2.5 py-0.5 rounded-full whitespace-nowrap">Xám: Đã hủy</span>
+            </div>
+            <button onclick="openModal('schedule')" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i> Tạo lịch bảo dưỡng
+            </button>
+          </div>
+          <div class="glass-panel overflow-hidden">
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full min-w-[760px] text-left text-xs">
+                <thead class="bg-elevated text-slate-400 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="p-3.5">Hạng mục / Chu kỳ</th>
+                    <th class="p-3.5">Khách hàng / Thiết bị</th>
+                    <th class="p-3.5">Ngày dự kiến</th>
+                    <th class="p-3.5">Ngày thực tế</th>
+                    <th class="p-3.5">Trạng thái</th>
+                    <th class="p-3.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${sorted.map(s => {
+                    const c = getCustomer(s.customerId);
+                    const d = getDevice(s.deviceId);
+                    const b = scheduleBadge(s);
+                    return `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="p-3.5">
+                          <div class="font-semibold">${s.item}</div>
+                          <div class="text-slate-400">Chu kỳ: ${s.cycleMonths} tháng</div>
+                        </td>
+                        <td class="p-3.5">
+                          <div class="font-medium">${c?.name || '—'}</div>
+                          <div class="text-slate-400">${d?.model || ''} (${d?.id || ''})</div>
+                        </td>
+                        <td class="p-3.5 font-mono whitespace-nowrap">${formatDate(s.expectedDate)}</td>
+                        <td class="p-3.5 font-mono text-emerald-400 whitespace-nowrap">${formatDate(s.actualDate)}</td>
+                        <td class="p-3.5"><span class="${b.cls} px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap inline-block">${b.label}</span></td>
+                        <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                          ${s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' ? `
+                            <button onclick="completeSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-semibold">Hoàn thành</button>
+                            <button onclick="postponeSchedule('${s.id}')" class="px-2 py-1.5 rounded-lg bg-elevated hover:bg-white/10">Hoãn</button>
+                            <button onclick="cancelSchedule('${s.id}')" class="px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20">Hủy</button>
+                          ` : '<span class="text-slate-500 italic">Đã đóng</span>'}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Card View -->
+            <div class="md:hidden divide-y divide-white/10">
+              ${sorted.map(s => {
+                const c = getCustomer(s.customerId);
+                const d = getDevice(s.deviceId);
+                const b = scheduleBadge(s);
+                return `
+                  <div class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm">${s.item}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">${c?.name || '—'} · ${d?.model || ''} (${d?.id || ''})</div>
+                      </div>
+                      <span class="${b.cls} text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">${b.label}</span>
+                    </div>
+                    <div class="text-xs flex flex-wrap items-center justify-between gap-2 text-slate-300 bg-obsidian px-3 py-2 rounded-xl border border-white/5">
+                      <span>Dự kiến: <strong class="font-mono">${formatDate(s.expectedDate)}</strong></span>
+                      ${s.actualDate ? `<span>Thực tế: <strong class="font-mono text-emerald-400">${formatDate(s.actualDate)}</strong></span>` : `<span>Chu kỳ: ${s.cycleMonths} tháng</span>`}
+                    </div>
+                    ${s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' ? `
+                      <div class="flex items-center gap-2 pt-0.5">
+                        <button onclick="completeSchedule('${s.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-semibold">Hoàn thành</button>
+                        <button onclick="postponeSchedule('${s.id}')" class="px-3.5 py-2 rounded-xl bg-elevated border border-white/10 text-xs font-semibold">Hoãn</button>
+                        <button onclick="cancelSchedule('${s.id}')" class="px-3.5 py-2 rounded-xl bg-red-500/10 text-red-400 text-xs font-semibold">Hủy</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.6. SERVICE HISTORY & ORDERS
+    // -------------------------------------------------------------------------
+    function renderServices(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-slate-400">Lịch sử được bảo vệ (nhân viên thường không thể xóa phiếu đã hoàn thành)</div>
+            <button onclick="openModal('quickService')" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i> Tạo phiếu dịch vụ
+            </button>
+          </div>
+          <div class="glass-panel overflow-hidden">
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full min-w-[760px] text-left text-xs">
+                <thead class="bg-elevated text-slate-400 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="p-3.5">Mã phiếu</th>
+                    <th class="p-3.5">Ngày / Kỹ thuật viên</th>
+                    <th class="p-3.5">Khách hàng / Thiết bị</th>
+                    <th class="p-3.5">Hạng mục & Kết quả</th>
+                    <th class="p-3.5 text-right">Tổng tiền</th>
+                    <th class="p-3.5 text-center">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${state.services.map(s => {
+                    const c = getCustomer(s.customerId);
+                    const d = getDevice(s.deviceId);
+                    const st = getStaff(s.staffId);
+                    return `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="p-3.5 font-mono text-red-400 font-semibold whitespace-nowrap">${s.id}</td>
+                        <td class="p-3.5 whitespace-nowrap"><div>${formatDate(s.date)}</div><div class="text-slate-400">${st?.name || '—'}</div></td>
+                        <td class="p-3.5"><div class="font-semibold">${c?.name || '—'}</div><div class="text-slate-400">${d?.model || ''}</div></td>
+                        <td class="p-3.5"><div>${s.item}</div><div class="text-slate-400">${s.after} (${s.metrics || ''})</div></td>
+                        <td class="p-3.5 text-right font-semibold text-emerald-400 whitespace-nowrap">${formatVND(s.total)}</td>
+                        <td class="p-3.5 text-center"><span class="badge-done px-2.5 py-0.5 rounded-full whitespace-nowrap inline-block">${s.status}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Card View -->
+            <div class="md:hidden divide-y divide-white/10">
+              ${state.services.map(s => {
+                const c = getCustomer(s.customerId);
+                const d = getDevice(s.deviceId);
+                const st = getStaff(s.staffId);
+                return `
+                  <div class="p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-mono text-red-400 font-semibold">${s.id} · ${formatDate(s.date)}</div>
+                        <div class="font-bold text-sm truncate">${c?.name || '—'}</div>
+                        <div class="text-xs text-slate-400">${s.item} (${d?.model || '—'})</div>
+                      </div>
+                      <span class="text-sm font-bold text-emerald-400 whitespace-nowrap shrink-0">${formatVND(s.total)}</span>
+                    </div>
+                    <div class="text-xs text-slate-300 bg-obsidian px-3 py-2 rounded-xl border border-white/5">
+                      <div>${s.after}</div>
+                      <div class="text-slate-400 mt-0.5">KT: ${st?.name || '—'} · ${s.metrics || ''}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.7. INVENTORY
+    // -------------------------------------------------------------------------
+    function renderInventory(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-slate-400">Vật tư tự động trừ kho khi lập phiếu dịch vụ hoàn thành</div>
+            <button onclick="openModal('stockTx')" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-hover text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Nhập / Xuất kho
+            </button>
+          </div>
+          <div class="glass-panel overflow-hidden">
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full min-w-[700px] text-left text-xs">
+                <thead class="bg-elevated text-slate-400 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="p-3.5">Mã hàng</th>
+                    <th class="p-3.5">Tên vật tư</th>
+                    <th class="p-3.5 text-right">Giá nhập</th>
+                    <th class="p-3.5 text-right">Giá bán</th>
+                    <th class="p-3.5 text-center">Tồn kho</th>
+                    <th class="p-3.5 text-center">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${state.inventory.map(i => {
+                    const low = i.stock <= i.minStock;
+                    return `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="p-3.5 font-mono text-slate-300 whitespace-nowrap">${i.code}</td>
+                        <td class="p-3.5 font-semibold">${i.name}</td>
+                        <td class="p-3.5 text-right text-slate-400 whitespace-nowrap">${formatVND(i.costPrice)}</td>
+                        <td class="p-3.5 text-right font-medium whitespace-nowrap">${formatVND(i.sellPrice)}</td>
+                        <td class="p-3.5 text-center font-bold text-sm whitespace-nowrap">${i.stock} <span class="text-xs font-normal text-slate-400">${i.unit}</span></td>
+                        <td class="p-3.5 text-center"><span class="${low?'badge-soon':'badge-done'} px-2.5 py-0.5 rounded-full whitespace-nowrap inline-block">${low?`Tồn thấp (≤${i.minStock})`:'Đủ hàng'}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Card View -->
+            <div class="md:hidden divide-y divide-white/10">
+              ${state.inventory.map(i => {
+                const low = i.stock <= i.minStock;
+                return `
+                  <div class="p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-mono text-slate-400">${i.code}</div>
+                      <div class="font-bold text-sm truncate">${i.name}</div>
+                      <div class="text-xs text-slate-400">Bán: ${formatVND(i.sellPrice)}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-lg font-bold">${i.stock} <span class="text-xs font-normal text-slate-400">${i.unit}</span></div>
+                      <span class="${low?'badge-soon':'badge-done'} text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap inline-block">${low?'Tồn thấp':'Đủ hàng'}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function toggleStaffLock(id) {
+      if (!canManageSettings()) return toast('Chỉ Admin mới có quyền khóa/mở tài khoản!', 'error');
+      const s = getStaff(id);
+      s.active = !s.active;
+      addLog(`${s.active?'Mở khóa':'Khóa'} tài khoản ${s.name}`);
+      renderPage(); toast(`Đã cập nhật trạng thái ${s.name}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.9. STAFF & RBAC
+    // -------------------------------------------------------------------------
+    function renderStaff(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="glass-panel overflow-hidden">
+            <div class="p-4 border-b border-white/10 flex items-center justify-between">
+              <h3 class="font-bold text-sm">Danh sách tài khoản & phân quyền</h3>
+              <span class="text-xs text-slate-400">${state.staff.length} nhân sự</span>
+            </div>
+            <div class="divide-y divide-white/5">
+              ${state.staff.map(s => `
+                <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm">${s.name} <span class="text-xs font-normal text-red-400">(${s.role})</span></div>
+                    <div class="text-xs text-slate-400">${s.phone} · ${s.email} · ${s.area}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="${s.active?'badge-done':'badge-gray'} text-xs px-2.5 py-0.5 rounded-full whitespace-nowrap">${s.active?'Đang hoạt động':'Đã khóa'}</span>
+                    <button onclick="toggleStaffLock('${s.id}')" class="px-3 py-1.5 rounded-xl bg-elevated border border-white/10 text-xs font-semibold hover:border-red-400">
+                      ${s.active?'Khóa':'Mở khóa'}
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-panel p-4">
+            <h3 class="font-bold text-sm mb-3">Nhật ký thao tác hệ thống</h3>
+            <div class="space-y-2 max-h-72 overflow-y-auto text-xs">
+              ${state.logs.map(l => `
+                <div class="glass-card p-3 flex flex-wrap justify-between gap-1">
+                  <div><strong class="text-red-400">${l.user}</strong>: ${l.action}</div>
+                  <span class="text-slate-400 font-mono text-[11px]">${l.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function previewSMS() {
+      const txt = state.settings.smsTemplate
+        .replace('{ten_khach}', 'Nguyễn Hoàng Nam')
+        .replace('{model}', 'EC-03Ultra')
+        .replace('{hang_muc}', 'Bổ sung muối hoàn nguyên')
+        .replace('{ngay_den_han}', formatDate(isoDate(0)));
+      toast(txt, 'info');
+    }
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Elizer_CRM_Backup_${isoDate(0)}.json`;
+      a.click();
+      toast('Đã tải bản sao lưu JSON!');
+    }
+    function restoreJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState(); renderSidebar(); renderPage(); toast('Khôi phục dữ liệu thành công!');
+        } catch { toast('Tệp JSON không hợp lệ!', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getSeedData();
+      saveState(); renderSidebar(); renderPage(); toast('Đã khôi phục dữ liệu mẫu ban đầu!');
+    }
+
+    // =========================================================================
+    // 4. MODALS & CRUD FORMS
+    // =========================================================================
+    function openCustomModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      const b = document.getElementById('modalBackdrop');
+      b.classList.remove('hidden'); b.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeModal() {
+      const b = document.getElementById('modalBackdrop');
+      b.classList.add('hidden'); b.classList.remove('flex');
+    }
+
+    function openModal(type, id = null, preCustId = null) {
+      if (type === 'customer') {
+        const c = id ? getCustomer(id) : null;
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">${c?'Sửa khách hàng '+c.id:'Thêm khách hàng mới'}</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveCustomer(event,'${id||''}')" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><label class="block text-slate-400 mb-1">Họ tên *</label><input name="name" required value="${c?.name||''}" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Số điện thoại chính *</label><input name="phone" required value="${c?.phone||''}" class="crm-input"/></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Địa chỉ đầy đủ *</label><input name="address" required value="${c?.address||''}" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Khu vực</label><input name="area" value="${c?.area||'TP Thanh Hóa'}" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Loại công trình</label><select name="propertyType" class="crm-input">${['Nhà phố','Biệt thự','Chung cư','Cơ quan','Khác'].map(p=>`<option ${c?.propertyType===p?'selected':''}>${p}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Nguồn nước</label><select name="waterSource" class="crm-input">${['Nước máy','Nước giếng khoan','Nước bể','Khác'].map(w=>`<option ${c?.waterSource===w?'selected':''}>${w}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Trạng thái</label><select name="status" class="crm-input">${['Đang hoạt động','Mới lắp đặt','Ngừng sử dụng'].map(s=>`<option ${c?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Ghi chú</label><textarea name="note" class="crm-input">${c?.note||''}</textarea></div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Lưu hồ sơ</button></div>
+          </form>
+        `);
+      } else if (type === 'device') {
+        const d = id ? getDevice(id) : null;
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">${d?'Cập nhật thiết bị '+d.id:'Thêm thiết bị mới'}</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveDevice(event,'${id||''}')" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Khách hàng sở hữu *</label><select name="customerId" class="crm-input">${state.customers.map(c=>`<option value="${c.id}" ${(d?.customerId||preCustId)===c.id?'selected':''}>${c.id} - ${c.name}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Model *</label><input name="model" required value="${d?.model||'EC-03Ultra'}" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Bảo hành (tháng)</label><input type="number" name="warrantyMonths" value="${d?.warrantyMonths||24}" class="crm-input"/></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Cấu hình chi tiết</label><textarea name="config" required class="crm-input">${d?.config||''}</textarea></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Thiết bị phụ trợ</label><input name="aux" value="${d?.aux||''}" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Nguồn nước</label><select name="waterSource" class="crm-input">${['Nước máy','Nước giếng khoan','Nước bể'].map(w=>`<option ${d?.waterSource===w?'selected':''}>${w}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Trạng thái</label><select name="status" class="crm-input">${['Đang hoạt động','Tạm ngừng','Đã tháo dỡ','Ngừng sử dụng'].map(s=>`<option ${d?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Lưu thiết bị</button></div>
+          </form>
+        `);
+      } else if (type === 'deviceConfig') {
+        const d = getDevice(id);
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Lịch sử thay đổi cấu hình (${d.id})</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <div class="p-4 space-y-2 text-xs max-h-80 overflow-y-auto">
+            ${(d.configHistory||[]).map(h=>`<div class="glass-card p-3"><div class="font-semibold text-red-400">${h.date} · ${h.by}</div><div class="text-slate-300 mt-1">${h.note}</div></div>`).join('')}
+          </div>
+        `);
+      } else if (type === 'quickService') {
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Tạo phiếu dịch vụ hoàn thành</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveServiceOrder(event)" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Khách hàng *</label><select name="customerId" class="crm-input">${state.customers.map(c=>`<option value="${c.id}">${c.id} - ${c.name}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Hạng mục thực hiện</label><input name="item" required value="Bảo dưỡng & thay lõi PP" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Nhân viên kỹ thuật</label><select name="staffId" class="crm-input">${state.staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Vật tư sử dụng (tự trừ kho)</label><select name="itemId" class="crm-input"><option value="">-- Không dùng vật tư --</option>${state.inventory.map(i=>`<option value="${i.id}">${i.name} (Còn ${i.stock}) - ${formatVND(i.sellPrice)}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Số lượng vật tư</label><input type="number" name="qty" min="0" value="1" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Phí nhân công (đ)</label><input type="number" name="labor" value="200000" class="crm-input"/></div>
+            <div><label class="block text-slate-400 mb-1">Thông số sau KT (TDS/pH)</label><input name="metrics" value="TDS: 75 | pH: 7.2" class="crm-input"/></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Kết quả sau bảo dưỡng</label><input name="after" required value="Hệ thống vận hành ổn định" class="crm-input"/></div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Lưu & Trừ kho</button></div>
+          </form>
+        `);
+      } else if (type === 'schedule') {
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Tạo lịch bảo dưỡng mới</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveSchedule(event)" class="p-4 space-y-3 text-xs">
+            <div><label class="block text-slate-400 mb-1">Thiết bị</label><select name="deviceId" class="crm-input">${state.devices.map(d=>`<option value="${d.id}">${d.id} - ${d.model} (${getCustomer(d.customerId)?.name||''})</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Hạng mục</label><select name="item" class="crm-input">${['Lõi PP','Vệ sinh UF','Muối hoàn nguyên','Vật liệu lọc','Kiểm tra hệ thống','Bảo dưỡng tổng thể'].map(i=>`<option>${i}</option>`).join('')}</select></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-400 mb-1">Chu kỳ (tháng)</label><input type="number" name="cycleMonths" value="3" class="crm-input"/></div>
+              <div><label class="block text-slate-400 mb-1">Ngày dự kiến</label><input type="date" name="expectedDate" value="${isoDate(5)}" class="crm-input"/></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Tạo lịch</button></div>
+          </form>
+        `);
+      } else if (type === 'task') {
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Giao việc mới</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveTask(event)" class="p-4 space-y-3 text-xs">
+            <div><label class="block text-slate-400 mb-1">Khách hàng</label><select name="customerId" class="crm-input">${state.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-400 mb-1">Nội dung công việc *</label><input name="item" required placeholder="Kiểm tra áp lực nước..." class="crm-input"/></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-400 mb-1">Nhân viên</label><select name="staffId" class="crm-input">${state.staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+              <div><label class="block text-slate-400 mb-1">Ưu tiên</label><select name="priority" class="crm-input"><option>Cao</option><option selected>Trung bình</option><option>Thấp</option></select></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Giao việc</button></div>
+          </form>
+        `);
+      } else if (type === 'stockTx') {
+        openCustomModal(`
+          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Phiếu Nhập / Xuất kho</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          <form onsubmit="saveStockTx(event)" class="p-4 space-y-3 text-xs">
+            <div><label class="block text-slate-400 mb-1">Vật tư</label><select name="itemId" class="crm-input">${state.inventory.map(i=>`<option value="${i.id}">${i.name} (Tồn: ${i.stock})</option>`).join('')}</select></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-400 mb-1">Loại phiếu</label><select name="type" class="crm-input"><option>Nhập</option><option>Xuất</option></select></div>
+              <div><label class="block text-slate-400 mb-1">Số lượng</label><input type="number" name="qty" min="1" value="5" required class="crm-input"/></div>
+            </div>
+            <div><label class="block text-slate-400 mb-1">Ghi chú</label><input name="note" required placeholder="Nhập lô hàng mới..." class="crm-input"/></div>
+            <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Xác nhận</button></div>
+          </form>
+        `);
+      }
+    }
+
+    function saveCustomer(e, id) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      if (id) {
+        const c = getCustomer(id);
+        Object.assign(c, fd);
+        addLog(`Cập nhật khách hàng ${id}`);
+        toast(`Đã cập nhật ${c.name}`);
+      } else {
+        const newId = 'KH-' + String(state.customers.length + 1).padStart(4, '0');
+        state.customers.unshift({ id: newId, ...fd, installDate: isoDate(0), handoverDate: isoDate(0), consultant: getCurrentUser().name, technician: 'Lê Minh Tuấn', waterNote: '', phone2: '', zalo: fd.phone, email: '', mapUrl: '' });
+        addLog(`Thêm khách hàng mới ${newId} (${fd.name})`);
+        toast(`Đã thêm khách hàng ${newId}`);
+      }
+      closeModal(); renderPage();
+    }
+
+    function saveDevice(e, id) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      if (id) {
+        const d = getDevice(id);
+        if (d.config !== fd.config) {
+          d.configHistory = d.configHistory || [];
+          d.configHistory.unshift({ date: isoDate(0), by: getCurrentUser().name, note: `Đổi cấu hình sang: ${fd.config}` });
+        }
+        Object.assign(d, fd);
+        addLog(`Cập nhật thiết bị ${id}`);
+        toast(`Đã cập nhật ${d.model}`);
+      } else {
+        const newId = 'TB-' + String(state.devices.length + 1).padStart(4, '0');
+        state.devices.unshift({ id: newId, ...fd, name: fd.model, installDate: isoDate(0), handoverDate: isoDate(0), configHistory: [{ date: isoDate(0), by: getCurrentUser().name, note: `Lắp mới: ${fd.config}` }] });
+        addLog(`Thêm thiết bị ${newId} (${fd.model})`);
+        toast(`Đã thêm thiết bị ${newId}`);
+      }
+      closeModal(); renderPage();
+    }
+
+    function saveServiceOrder(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const itemId = fd.get('itemId');
+      const qty = Number(fd.get('qty') || 0);
+      const labor = Number(fd.get('labor') || 0);
+      let matCost = 0;
+      const materials = [];
+      if (itemId && qty > 0) {
+        const inv = getInvItem(itemId);
+        if (inv) {
+          inv.stock = Math.max(0, inv.stock - qty);
+          matCost = inv.sellPrice * qty;
+          materials.push({ itemId, qty, price: inv.sellPrice });
+          state.inventoryTx.unshift({ id: 'GD-' + Date.now(), date: isoDate(0), itemId, type: 'Xuất', qty, note: 'Trừ kho tự động theo phiếu dịch vụ', by: getCurrentUser().name });
+        }
+      }
+      const newId = 'PDV-' + String(state.services.length + 1).padStart(4, '0');
+      const custId = fd.get('customerId');
+      const dev = state.devices.find(d => d.customerId === custId);
+      state.services.unshift({
+        id: newId, date: isoDate(0), customerId: custId, deviceId: dev?.id || '', staffId: fd.get('staffId'),
+        item: fd.get('item'), materials, labor, total: labor + matCost, before: '', after: fd.get('after'),
+        metrics: fd.get('metrics'), status: 'Hoàn thành', confirmed: true
+      });
+      addLog(`Tạo phiếu dịch vụ ${newId} (${formatVND(labor + matCost)})`);
+      closeModal(); renderSidebar(); renderPage(); toast(`Đã tạo phiếu ${newId} & tự động trừ kho!`);
+    }
+
+    function saveSchedule(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const d = getDevice(fd.deviceId);
+      const newId = 'LBD-' + String(state.schedules.length + 1).padStart(3, '0');
+      state.schedules.push({ id: newId, deviceId: d.id, customerId: d.customerId, item: fd.item, cycleMonths: Number(fd.cycleMonths), expectedDate: fd.expectedDate, actualDate: '', status: 'Chờ xử lý', note: '' });
+      addLog(`Tạo lịch bảo dưỡng ${newId}`);
+      closeModal(); renderSidebar(); renderPage(); toast(`Đã tạo lịch ${newId}`);
+    }
+
+    function saveTask(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const newId = 'CV-' + String(state.tasks.length + 1).padStart(3, '0');
+      state.tasks.unshift({ id: newId, customerId: fd.customerId, deviceId: '', scheduleId: '', item: fd.item, dueDate: isoDate(0), appointment: '', staffId: fd.staffId, priority: fd.priority, status: 'Chưa liên hệ', note: '' });
+      addLog(`Giao việc ${newId}: ${fd.item}`);
+      closeModal(); renderSidebar(); renderPage(); toast(`Đã giao việc ${newId}`);
+    }
+
+    function saveStockTx(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const inv = getInvItem(fd.itemId);
+      const qty = Number(fd.qty);
+      const type = fd.type;
+      inv.stock = type === 'Nhập' ? inv.stock + qty : Math.max(0, inv.stock - qty);
+      state.inventoryTx.unshift({ id: 'GD-' + Date.now(), date: isoDate(0), itemId: inv.id, type, qty, note: fd.get('note'), by: getCurrentUser().name });
+      addLog(`${type} kho ${qty} ${inv.unit} ${inv.name}`);
+      closeModal(); renderPage(); toast(`Đã ghi nhận phiếu ${type} kho`);
+    }
+
+    // =========================================================================
+    // 5. BOOTSTRAP
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      renderSidebar();
+      renderPage();
+    };
+  </script>
+</body>
+</html>
