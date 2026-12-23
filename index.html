@@ -21,13 +21,20 @@
         extend: {
           fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'] },
           colors: {
-            obsidian: '#0b0f14',
-            surface: '#111820',
-            elevated: '#18222d',
+            obsidian: '#061830',
+            surface: '#0a2244',
+            elevated: '#0f2e59',
             crimson: {
-              DEFAULT: '#ef4444',
-              hover: '#dc2626',
-              soft: 'rgba(239, 68, 68, 0.14)'
+              DEFAULT: '#0ea5e9',
+              hover: '#0284c7',
+              soft: 'rgba(14, 165, 233, 0.16)'
+            },
+            elizer: {
+              DEFAULT: '#0ea5e9',
+              dark: '#061830',
+              mid: '#0b2a52',
+              bright: '#38bdf8',
+              royal: '#2563eb'
             }
           }
         }
@@ -38,30 +45,53 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Be Vietnam Pro', sans-serif;
-      background-color: #0b0f14;
+      background: linear-gradient(160deg, #061830 0%, #092347 52%, #0b2a52 100%);
+      background-attachment: fixed;
       color: #f1f5f9;
       margin: 0;
       overflow-x: hidden;
     }
     html.light body {
-      background-color: #f1f5f9;
+      background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 50%, #e2e8f0 100%);
       color: #0f172a;
     }
-    /* Liquid Glass Crisp Surfaces (No heavy blur for snappy performance) */
+    /* Liquid Glass Crisp Surfaces (Deep Ocean Blue) */
     .glass-panel {
-      background-color: #111820;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(10, 34, 68, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.16);
       border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(2, 12, 27, 0.35);
     }
     .glass-card {
-      background-color: #18222d;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(15, 46, 89, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.14);
       border-radius: 14px;
     }
-    html.light .glass-panel {
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(14, 165, 233, 0.6); }
+
+    /* Inputs */
+    .crm-input {
+      width: 100%;
+      background-color: #061830;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      color: #f8fafc;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .crm-input:focus { border-color: #38bdf8; }
+    html.light .crm-input {
       background-color: #ffffff;
-      border-color: rgba(15, 23, 42, 0.08);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #0f172a;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.05));
+      color: #38bdf8;
+      border-left: 3px solid #38bdf8;
     }
     html.light .glass-card {
       background-color: #f8fafc;
@@ -132,16 +162,34 @@
   <div id="mobileOverlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleMobileMenu()"></div>
 
   <!-- SIDEBAR -->
-  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-surface border-r border-white/10 z-50 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
-    <!-- Brand -->
-    <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-surface/95 backdrop-blur border-r border-sky-400/15 z-50 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+    <!-- Brand with Hằng Duy Elizer Logo -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-sky-400/15 shrink-0">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/20">
-          <i data-lucide="droplets" class="w-5 h-5 text-white"></i>
+        <div class="w-10 h-10 rounded-full bg-white p-0.5 shadow-lg shadow-sky-500/25 shrink-0 flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="elizerBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0f9ff"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+              <linearGradient id="elizerRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0369a1"/>
+                <stop offset="50%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="url(#elizerBg)" stroke="url(#elizerRing)" stroke-width="5"/>
+            <path d="M18 52 C32 50, 42 56, 48 68 C36 62, 26 60, 18 52Z" fill="#0284c7"/>
+            <path d="M22 68 C38 60, 48 64, 54 74 C40 72, 28 74, 22 68Z" fill="#0ea5e9"/>
+            <path d="M28 48 C34 54, 34 64, 28 72" stroke="#0369a1" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text x="16" y="84" font-family="Be Vietnam Pro, sans-serif" font-size="8.5" font-weight="800" fill="#0c4a6e">HẰNG DUY</text>
+            <text x="54" y="69" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="800" fill="#0369a1" letter-spacing="-0.5">Elizer</text>
+          </svg>
         </div>
         <div>
-          <div class="font-bold text-sm leading-tight tracking-tight">ELIZER CARE</div>
-          <div class="text-[11px] text-slate-400">CRM Thanh Hóa v1.0</div>
+          <div class="font-bold text-sm leading-tight tracking-tight text-white">HẰNG DUY ELIZER</div>
+          <div class="text-[11px] text-sky-300/80">CRM Thanh Hóa v1.0</div>
         </div>
       </div>
       <button onclick="toggleMobileMenu()" class="lg:hidden p-1.5 rounded-lg hover:bg-white/5 text-slate-400">
@@ -167,14 +215,22 @@
   <!-- MAIN WRAPPER -->
   <div class="lg:pl-64 min-h-screen flex flex-col pb-16 lg:pb-0">
     <!-- TOP HEADER -->
-    <header class="h-16 sticky top-0 z-30 bg-surface/95 border-b border-white/10 px-4 lg:px-6 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-elevated border border-white/10 text-slate-200">
+    <header class="h-16 sticky top-0 z-30 bg-surface/90 backdrop-blur border-b border-sky-400/15 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-elevated border border-sky-400/20 text-slate-200">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
+        <!-- Mobile Logo -->
+        <div class="lg:hidden w-8 h-8 rounded-full bg-white p-0.5 shadow shadow-sky-500/25 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="5"/>
+            <path d="M20 52 C34 50, 44 56, 50 68 C38 62, 28 60, 20 52Z" fill="#0284c7"/>
+            <text x="52" y="69" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="800" fill="#0369a1">Elizer</text>
+          </svg>
+        </div>
         <div class="truncate">
           <h1 id="pageTitle" class="font-bold text-base lg:text-lg truncate">Tổng quan (Dashboard)</h1>
-          <p id="pageSubtitle" class="text-[11px] text-slate-400 hidden sm:block">Trung tâm điều hành chăm sóc hậu mãi Elizer Thanh Hóa</p>
+          <p id="pageSubtitle" class="text-[11px] text-sky-200/70 hidden sm:block">Trung tâm điều hành chăm sóc hậu mãi Hằng Duy Elizer Thanh Hóa</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -232,6 +288,12 @@
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
+  <!-- LIGHTBOX OVERLAY (Full-screen Photo Preview) -->
+  <div id="lightboxBackdrop" class="fixed inset-0 bg-black/90 z-[90] hidden items-center justify-center p-4" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold" aria-label="Đóng">×</button>
+    <img id="lightboxImg" src="" alt="Ảnh hiện trạng" class="max-w-full max-h-[88vh] rounded-xl object-contain shadow-2xl" onclick="event.stopPropagation()" />
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONSTANTS, SEED DATA & STATE MANAGEMENT (localStorage)
@@ -256,97 +318,32 @@
       return Math.round((t - now) / (1000 * 60 * 60 * 24));
     };
 
-    const MENU_ITEMS = [
-      { id: 'dashboard', label: 'Tổng quan', icon: 'layout-dashboard', sub: 'Số liệu nhanh, cảnh báo và công việc cần xử lý' },
-      { id: 'customers', label: 'Khách hàng', icon: 'users', sub: 'Hồ sơ khách hàng, nguồn nước, công trình & liên hệ' },
-      { id: 'devices', label: 'Thiết bị', icon: 'cpu', sub: 'Quản lý từng hệ thống lọc, cấu hình, bảo hành & QR' },
-      { id: 'schedules', label: 'Lịch bảo dưỡng', icon: 'calendar-clock', sub: 'Chu kỳ tự động theo hạng mục: PP, UF, Muối, Vật liệu' },
-      { id: 'tasks', label: 'Công việc hôm nay', icon: 'clipboard-check', sub: 'Giao việc, lịch hẹn và 8 trạng thái xử lý' },
-      { id: 'services', label: 'Lịch sử dịch vụ', icon: 'file-text', sub: 'Phiếu bảo dưỡng điện tử, vật tư & xác nhận khách' },
-      { id: 'inventory', label: 'Kho vật tư', icon: 'package', sub: 'Nhập/xuất kho, tồn kho và trừ kho tự động' },
-      { id: 'reports', label: 'Báo cáo', icon: 'bar-chart-3', sub: 'Doanh thu dịch vụ, hiệu suất nhân viên & tồn kho' },
-      { id: 'staff', label: 'Nhân viên & phân quyền', icon: 'user-cog', sub: 'Tài khoản, vai trò RBAC & nhật ký thao tác' },
-      { id: 'settings', label: 'Cài đặt', icon: 'settings', sub: 'Chu kỳ mẫu, tin nhắn Zalo OA/SMS, sao lưu JSON' }
-    ];
-
-    const TASK_STATUSES = [
-      'Chưa liên hệ', 'Đã liên hệ', 'Khách đồng ý', 'Đã đặt lịch',
-      'Đang thực hiện', 'Đã hoàn thành', 'Khách từ chối', 'Hoãn lịch'
-    ];
-
-    function getSeedData() {
-      return {
-        currentRoleId: 'U-01',
-        settings: {
-          warnDaysBefore: 7,
-          urgentDaysBefore: 3,
-          templates: [
-            { id: 'T-01', item: 'Lõi PP', model: 'Tất cả model', cycleMonths: 3, note: 'Kiểm tra/thay lõi PP 5 micron theo độ đục nước' },
-            { id: 'T-02', item: 'Vệ sinh UF', model: 'EC-02Ultra / EC-03Ultra', cycleMonths: 6, note: 'Sục rửa màng UF, kiểm tra áp lực đầu ra' },
-            { id: 'T-03', item: 'Muối hoàn nguyên', model: 'ECO-02 / ECO-03 / Ultra', cycleMonths: 2, note: 'Kiểm tra mức muối thùng hoàn nguyên & bổ sung' },
-            { id: 'T-04', item: 'Vật liệu lọc', model: 'Hệ thống lọc tổng', cycleMonths: 24, note: 'Kiểm tra Cation, Than hoạt tính, Manfex' },
-            { id: 'T-05', item: 'Kiểm tra hệ thống', model: 'Heat Pump / Bơm', cycleMonths: 6, note: 'Kiểm tra rò rỉ, van tự động, tủ điện, áp lực' },
-            { id: 'T-06', item: 'Bảo dưỡng tổng thể', model: 'Tất cả thiết bị', cycleMonths: 12, note: 'Bảo dưỡng định kỳ toàn diện & đo TDS/pH' }
-          ],
-          smsTemplate: 'Chào anh/chị {ten_khach}, thiết bị {model} của gia đình đã đến hạn {hang_muc} (dự kiến: {ngay_den_han}). Elizer Thanh Hóa xin phép liên hệ đặt lịch kỹ thuật viên qua hỗ trợ ạ!'
-        },
-        staff: [
-          { id: 'U-01', name: 'Nguyễn Văn Hùng', role: 'Admin', phone: '0912345678', email: 'hung@elizerthanhhoa.vn', area: 'Toàn tỉnh', active: true },
-          { id: 'U-02', name: 'Trần Thị Mai', role: 'Quản lý', phone: '0987654321', email: 'mai@elizerthanhhoa.vn', area: 'TP Thanh Hóa / Sầm Sơn', active: true },
-          { id: 'U-03', name: 'Lê Minh Tuấn', role: 'Nhân viên', phone: '0934111222', email: 'tuan@elizerthanhhoa.vn', area: 'Sầm Sơn / Quảng Xương', active: true },
-          { id: 'U-04', name: 'Phạm Đức Anh', role: 'Nhân viên', phone: '0945333444', email: 'anh@elizerthanhhoa.vn', area: 'Bỉm Sơn / Hoằng Hóa', active: true }
+    // Helper mở Google Maps chính xác theo địa chỉ hoặc link/tọa độ đã lưu
+    function getGoogleMapsUrl(customer) {
+      if (!customer) return '#';
+      const rawMap = String(customer.mapUrl || '').trim();
+      if (rawMap) {
+        if (/^https?:\/\//i.test(rawMap)) return rawMap;
+        // Hỗ trợ tọa độ dạng "19.742, 105.901"
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rawMap)}`;
+      }
+      const parts = [
+        customer.address,
+        customer.ward,
+        customer.province
+      ].map(p => String(p || '').trim()).filter(Boolean);
+      const fullAddress = parts.join(', ');
+      if (!fullAddress) return '#';
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+    }
         ],
         customers: [
           {
             id: 'KH-0001', name: 'Nguyễn Hoàng Nam', phone: '0913456789', phone2: '0913456780', zalo: '0913456789', email: 'nam.nh@gmail.com',
-            address: 'Số 12, Đường Hồ Xuân Hương, P. Trường Sơn, TP. Sầm Sơn, Thanh Hóa', area: 'Sầm Sơn', mapUrl: 'https://maps.google.com/?q=Sam+Son+Thanh+Hoa',
+            address: 'Số 12, Đường Hồ Xuân Hương, P. Trường Sơn, TP. Sầm Sơn, Thanh Hóa', area: 'Sầm Sơn', mapUrl: '',
             propertyType: 'Biệt thự', waterSource: 'Nước máy', waterNote: 'Độ cứng trung bình, hơi có mùi clo mùa hè',
             installDate: '2025-11-15', handoverDate: '2025-11-18', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
             status: 'Đang hoạt động', note: 'Khách VIP, thường ở nhà buổi sáng cuối tuần.'
-          },
-          {
-            id: 'KH-0002', name: 'Lê Thị Hương', phone: '0982334455', phone2: '', zalo: '0982334455', email: 'huongle.th@gmail.com',
-            address: 'Lô 24, Khu đô thị Vinhomes Star City, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Vinhomes+Star+City+Thanh+Hoa',
-            propertyType: 'Biệt thự', waterSource: 'Nước máy', waterNote: 'Nước sạch ổn định, lắp thêm bơm tăng áp',
-            installDate: '2026-01-10', handoverDate: '2026-01-12', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
-            status: 'Đang hoạt động', note: 'Ưu tiên gọi trước 1 ngày trước khi qua.'
-          },
-          {
-            id: 'KH-0003', name: 'Trịnh Văn Dũng', phone: '0904556677', phone2: '', zalo: '0904556677', email: '',
-            address: 'Thôn 4, Xã Hoằng Đức, Huyện Hoằng Hóa, Thanh Hóa', area: 'Hoằng Hóa', mapUrl: 'https://maps.google.com/?q=Hoang+Hoa+Thanh+Hoa',
-            propertyType: 'Nhà phố', waterSource: 'Nước giếng khoan', waterNote: 'Nhiễm sắt/phèn nhẹ, độ đục cao sau mưa',
-            installDate: '2025-06-20', handoverDate: '2025-06-22', consultant: 'Nguyễn Văn Hùng', technician: 'Phạm Đức Anh',
-            status: 'Đang hoạt động', note: 'Cần chú ý thay lõi PP và kiểm tra Manfex thường xuyên.'
-          },
-          {
-            id: 'KH-0004', name: 'Công ty CP Xây dựng Lam Sơn', phone: '02373888999', phone2: '0915667788', zalo: '0915667788', email: 'hcns@lamsoncons.vn',
-            address: 'Số 88, Đại lộ Lê Lợi, P. Đông Hương, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Dai+Lo+Le+Loi+Thanh+Hoa',
-            propertyType: 'Cơ quan', waterSource: 'Nước bể', waterNote: 'Bể ngầm lớn 20m3, dùng cho 45 nhân sự',
-            installDate: '2025-09-05', handoverDate: '2025-09-08', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
-            status: 'Đang hoạt động', note: 'Xuất hóa đơn VAT mỗi lần thay vật tư.'
-          },
-          {
-            id: 'KH-0005', name: 'Hoàng Minh Đức', phone: '0978112233', phone2: '', zalo: '0978112233', email: 'duc.bimson@gmail.com',
-            address: 'Số 45, Đường Trần Phú, P. Ba Đình, TX. Bỉm Sơn, Thanh Hóa', area: 'Bỉm Sơn', mapUrl: 'https://maps.google.com/?q=Bim+Son+Thanh+Hoa',
-            propertyType: 'Nhà phố', waterSource: 'Nước máy', waterNote: 'Khu vực đá vôi, cặn canxi bám nhanh',
-            installDate: '2026-12-02', handoverDate: '2026-12-04', consultant: 'Nguyễn Văn Hùng', technician: 'Phạm Đức Anh',
-            status: 'Mới lắp đặt', note: 'Khách hàng mới trong tháng 12/2026.'
-          },
-          {
-            id: 'KH-0006', name: 'Vũ Thị Ngọc', phone: '0936998877', phone2: '', zalo: '0936998877', email: '',
-            address: 'Căn 1208, Chung cư Tecco, P. Đông Vệ, TP. Thanh Hóa', area: 'TP Thanh Hóa', mapUrl: 'https://maps.google.com/?q=Tecco+Thanh+Hoa',
-            propertyType: 'Chung cư', waterSource: 'Nước máy', waterNote: 'Áp lực nước tầng cao vừa phải',
-            installDate: '2026-12-10', handoverDate: '2026-12-11', consultant: 'Trần Thị Mai', technician: 'Lê Minh Tuấn',
-            status: 'Mới lắp đặt', note: 'Cần chăm sóc sau lắp 7 ngày.'
-          }
-        ],
-        devices: [
-          {
-            id: 'TB-0001', customerId: 'KH-0001', model: 'EC-03Ultra', name: 'Hệ thống lọc tổng Biệt thự Sầm Sơn',
-            installDate: '2025-11-15', handoverDate: '2025-11-18', warrantyMonths: 36, warrantyNote: 'Bảo hành thân vỏ & van tự động 36 tháng',
-            waterSource: 'Nước máy', config: '3 cột Composite 1054; Vật liệu: Than hoạt tính, Cation, Sỏi đỡ; Màng UF 3000L/h; Đèn UV; Công suất 2.5m3/h',
-            aux: 'Bơm tăng áp Grundfos, tủ điện tự động, thùng muối 100L', status: 'Đang hoạt động',
-            configHistory: [{ date: '2025-11-18', by: 'Lê Minh Tuấn', note: 'Cấu hình lắp đặt ban đầu: 3 cột 1054 + UF + UV' }]
           },
           {
             id: 'TB-0002', customerId: 'KH-0001', model: 'Heat Pump', name: 'Bơm nhiệt nước nóng trung tâm',
@@ -439,12 +436,30 @@
           { id: 'GD-003', date: '2026-12-12', itemId: 'VT-05', type: 'Xuất', qty: 2, note: 'Xuất cho phiếu PDV-0002', by: 'Phạm Đức Anh' }
         ],
         services: [
-          { id: 'PDV-0001', date: '2026-12-09', customerId: 'KH-0001', deviceId: 'TB-0001', staffId: 'U-03', item: 'Bảo dưỡng tổng thể', materials: [{ itemId: 'VT-01', qty: 2, price: 120000 }], total: 540000, labor: 300000, before: 'Lõi PP bám cặn', after: 'Nước trong, áp lực 2.5 bar', metrics: 'TDS: 85 | pH: 7.2', status: 'Hoàn thành', confirmed: true, photo: '' },
-          { id: 'PDV-0002', date: '2026-12-12', customerId: 'KH-0003', deviceId: 'TB-0004', staffId: 'U-04', item: 'Bổ sung muối hoàn nguyên', materials: [{ itemId: 'VT-05', qty: 2, price: 450000 }], total: 1050000, labor: 150000, before: 'Thùng muối cạn', after: 'Đã hoàn nguyên 1 chu kỳ', metrics: 'Độ cứng giảm rõ', status: 'Hoàn thành', confirmed: true, photo: '' },
-          { id: 'PDV-0003', date: '2026-11-22', customerId: 'KH-0004', deviceId: 'TB-0006', staffId: 'U-03', item: 'Kiểm tra hệ thống', materials: [{ itemId: 'VT-02', qty: 2, price: 220000 }], total: 740000, labor: 300000, before: 'Van tự động kẹt nhẹ', after: 'Vận hành bình thường', metrics: 'Áp lực 3.0 bar', status: 'Hoàn thành', confirmed: true, photo: '' },
-          { id: 'PDV-0004', date: '2026-10-18', customerId: 'KH-0002', deviceId: 'TB-0003', staffId: 'U-03', item: 'Vệ sinh UF', materials: [{ itemId: 'VT-01', qty: 1, price: 120000 }], total: 420000, labor: 300000, before: 'Lưu lượng giảm 15%', after: 'Lưu lượng đạt 100%', metrics: 'TDS: 72 | pH: 7.3', status: 'Hoàn thành', confirmed: true, photo: '' },
-          { id: 'PDV-0005', date: '2026-09-25', customerId: 'KH-0001', deviceId: 'TB-0002', staffId: 'U-04', item: 'Kiểm tra hệ thống', materials: [], total: 350000, labor: 350000, before: 'Kiểm tra định kỳ Heat Pump', after: 'Ổn định', metrics: 'Nhiệt độ 55°C', status: 'Hoàn thành', confirmed: true, photo: '' },
-          { id: 'PDV-0006', date: '2026-08-14', customerId: 'KH-0003', deviceId: 'TB-0005', staffId: 'U-04', item: 'Thay lõi RO', materials: [{ itemId: 'VT-03', qty: 1, price: 550000 }], total: 700000, labor: 150000, before: 'TDS cao 45', after: 'TDS đạt 12', metrics: 'TDS: 12', status: 'Hoàn thành', confirmed: true, photo: '' }
+          {
+            id: 'PDV-0001', date: '2026-12-09', customerId: 'KH-0001', deviceId: 'TB-0001', staffId: 'U-03',
+            item: 'Bảo dưỡng tổng thể', materials: [{ itemId: 'VT-01', qty: 2, price: 120000 }], total: 540000, labor: 300000,
+            before: 'Lõi PP bám cặn vàng, áp lực giảm nhẹ', after: 'Đã thay mới lõi PP, xả khí sạch, nước trong, áp lực 2.5 bar',
+            conditionBefore: 'Lõi PP 20 inch bám cặn vàng dày, có mùi clo nhẹ ở đầu vào. Áp lực trước lọc đạt 2.1 bar.',
+            conditionAfter: 'Đã thay 2 lõi PP mới, vệ sinh cốc lọc, xả khí sạch. Áp lực sau bảo dưỡng ổn định 2.5 bar, không rò rỉ.',
+            imagesBefore: [],
+            imagesAfter: [],
+            metrics: 'TDS: 85 | pH: 7.2', status: 'Hoàn thành', confirmed: true, photo: ''
+          },
+          {
+            id: 'PDV-0002', date: '2026-12-12', customerId: 'KH-0003', deviceId: 'TB-0004', staffId: 'U-04',
+            item: 'Bổ sung muối hoàn nguyên', materials: [{ itemId: 'VT-05', qty: 2, price: 450000 }], total: 1050000, labor: 150000,
+            before: 'Thùng muối cạn', after: 'Đã hoàn nguyên 1 chu kỳ',
+            conditionBefore: 'Thùng muối gần cạn (còn khoảng 10%), nước có dấu hiệu cứng trở lại.',
+            conditionAfter: 'Đã bổ sung 2 bao muối Ấn Độ, chạy cưỡng bức 1 chu kỳ hoàn nguyên, nước mềm đạt chuẩn.',
+            imagesBefore: [],
+            imagesAfter: [],
+            metrics: 'Độ cứng giảm rõ', status: 'Hoàn thành', confirmed: true, photo: ''
+          },
+          { id: 'PDV-0003', date: '2026-11-22', customerId: 'KH-0004', deviceId: 'TB-0006', staffId: 'U-03', item: 'Kiểm tra hệ thống', materials: [{ itemId: 'VT-02', qty: 2, price: 220000 }], total: 740000, labor: 300000, before: 'Van tự động kẹt nhẹ', after: 'Vận hành bình thường', conditionBefore: 'Van tự động kẹt nhẹ khi sục rửa.', conditionAfter: 'Đã vệ sinh và căn chỉnh lại van, vận hành bình thường.', imagesBefore: [], imagesAfter: [], metrics: 'Áp lực 3.0 bar', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0004', date: '2026-10-18', customerId: 'KH-0002', deviceId: 'TB-0003', staffId: 'U-03', item: 'Vệ sinh UF', materials: [{ itemId: 'VT-01', qty: 1, price: 120000 }], total: 420000, labor: 300000, before: 'Lưu lượng giảm 15%', after: 'Lưu lượng đạt 100%', conditionBefore: 'Lưu lượng giảm 15% do bám cặn màng UF.', conditionAfter: 'Đã sục rửa ngược màng UF, lưu lượng đạt 100%.', imagesBefore: [], imagesAfter: [], metrics: 'TDS: 72 | pH: 7.3', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0005', date: '2026-09-25', customerId: 'KH-0001', deviceId: 'TB-0002', staffId: 'U-04', item: 'Kiểm tra hệ thống', materials: [], total: 350000, labor: 350000, before: 'Kiểm tra định kỳ Heat Pump', after: 'Ổn định', conditionBefore: 'Kiểm tra định kỳ Heat Pump.', conditionAfter: 'Hệ thống hoạt động ổn định, không rò rỉ.', imagesBefore: [], imagesAfter: [], metrics: 'Nhiệt độ 55°C', status: 'Hoàn thành', confirmed: true, photo: '' },
+          { id: 'PDV-0006', date: '2026-08-14', customerId: 'KH-0003', deviceId: 'TB-0005', staffId: 'U-04', item: 'Thay lõi RO', materials: [{ itemId: 'VT-03', qty: 1, price: 550000 }], total: 700000, labor: 150000, before: 'TDS cao 45', after: 'TDS đạt 12', conditionBefore: 'Chỉ số TDS sau lọc tăng lên 45.', conditionAfter: 'Đã thay màng RO mới, TDS giảm còn 12.', imagesBefore: [], imagesAfter: [], metrics: 'TDS: 12', status: 'Hoàn thành', confirmed: true, photo: '' }
         ],
         logs: [
           { time: '2026-12-23 08:15', user: 'Nguyễn Văn Hùng', action: 'Khởi tạo hệ thống Elizer Care CRM v1.0' },
@@ -457,114 +472,37 @@
     let state = null;
     let activePage = 'dashboard';
     let chartInstance = null;
+    let selectedMonth = '2026-12'; // Mặc định tháng 12/2026
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        state = raw ? JSON.parse(raw) : getSeedData();
-      } catch (e) {
-        state = getSeedData();
-      }
-    }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-    function addLog(action) {
-      const u = getCurrentUser();
-      const ts = new Date().toLocaleString('vi-VN', { hour12: false });
-      state.logs.unshift({ time: ts, user: u ? u.name : 'Hệ thống', action });
-      if (state.logs.length > 80) state.logs.pop();
-      saveState();
-    }
-    function getCurrentUser() {
-      return state.staff.find(s => s.id === state.currentRoleId) || state.staff[0];
-    }
-    function canDelete() {
-      return getCurrentUser().role === 'Admin';
-    }
-    function canViewRevenue() {
-      const r = getCurrentUser().role;
-      return r === 'Admin' || r === 'Quản lý';
-    }
-    function canManageSettings() {
-      return getCurrentUser().role === 'Admin';
-    }
-    function getCustomer(id) { return state.customers.find(c => c.id === id); }
-    function getDevice(id) { return state.devices.find(d => d.id === id); }
-    function getStaff(id) { return state.staff.find(s => s.id === id); }
-    function getInvItem(id) { return state.inventory.find(i => i.id === id); }
-
-    // Toast notification
-    function toast(msg, type = 'success') {
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-        error: 'bg-red-950/95 border-red-500/40 text-red-200',
-        info: 'bg-slate-900/95 border-white/15 text-slate-100'
-      };
-      el.className = `toast-enter pointer-events-auto border rounded-xl px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5 ${colors[type] || colors.info}`;
-      el.innerHTML = `<i data-lucide="${type==='success'?'check-circle-2':type==='error'?'alert-circle':'info'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
-      document.getElementById('toastContainer').appendChild(el);
-      lucide.createIcons();
-      setTimeout(() => el.remove(), 3200);
+    function formatMonthLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      return `Tháng ${Number(m)}/${y}`;
     }
 
-    // Export CSV (UTF-8 BOM for Excel)
-    function exportCSV(filename, headers, rows) {
-      const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast(`Đã xuất tệp ${filename} (mở tốt bằng Excel)`);
-    }
-
-    // =========================================================================
-    // 2. LAYOUT, NAVIGATION, THEME & RBAC
-    // =========================================================================
-    function renderSidebar() {
-      const nav = document.getElementById('sidebarNav');
-      nav.innerHTML = MENU_ITEMS.map(item => `
-        <button onclick="navigate('${item.id}')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition text-left ${activePage === item.id ? 'active font-semibold' : ''}">
-          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-          <span class="truncate">${item.label}</span>
-        </button>
-      `).join('');
-
-      const rs = document.getElementById('roleSwitcher');
-      rs.innerHTML = state.staff.map(s => `<option value="${s.id}" ${s.id === state.currentRoleId ? 'selected' : ''}>${s.name} (${s.role})</option>`).join('');
-      const u = getCurrentUser();
-      const desc = u.role === 'Admin' ? 'Toàn quyền hệ thống, xóa dữ liệu & cài đặt'
-        : u.role === 'Quản lý' ? 'Giao việc, xem báo cáo doanh thu, không xóa cứng'
-        : 'Cập nhật phiếu dịch vụ, không xem doanh thu/cài đặt';
-      document.getElementById('roleDesc').textContent = desc;
-
-      // Mobile nav highlight
-      document.querySelectorAll('.mob-nav').forEach(btn => {
-        const isAct = btn.getAttribute('data-mob') === activePage;
-        btn.classList.toggle('text-red-400', isAct);
-        btn.classList.toggle('text-slate-400', !isAct);
+    function getCustomerIdsNeedMaintInMonth(ym) {
+      const set = new Set();
+      state.schedules.forEach(s => {
+        if (s.status === 'Hoàn thành' || s.status === 'Đã hủy') return;
+        const dueMonth = (s.expectedDate || '').slice(0, 7);
+        if (dueMonth === ym || (dueMonth < ym && ym === '2026-12')) {
+          set.add(s.customerId);
+        }
       });
-
-      // Alert badge (overdue + due today)
-      const alertCount = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) <= 0).length;
-      const b = document.getElementById('alertBadge');
-      b.textContent = alertCount;
-      b.classList.toggle('hidden', alertCount === 0);
-
-      lucide.createIcons();
+      return set;
     }
 
-    function switchRole(userId) {
-      state.currentRoleId = userId;
-      saveState();
-      const u = getCurrentUser();
-      toast(`Đã chuyển sang vai trò: ${u.name} (${u.role})`, 'info');
-      renderSidebar();
+    function getCustomersInMonth(ym) {
+      return state.customers.filter(c => (c.installDate || '').startsWith(ym));
+    }
+
+    function getCustomersNeedMaint(ym) {
+      const ids = getCustomerIdsNeedMaintInMonth(ym);
+      return state.customers.filter(c => ids.has(c.id));
+    }
+
+    function onMonthChange(ym) {
+      selectedMonth = ym || '2026-12';
       renderPage();
     }
 
@@ -634,7 +572,9 @@
     function renderDashboard(el) {
       const totalCust = state.customers.length;
       const totalDev = state.devices.filter(d => d.status === 'Đang hoạt động').length;
-      const newCustMonth = state.customers.filter(c => (c.installDate || '').startsWith('2026-12')).length;
+      const custInMonthList = getCustomersInMonth(selectedMonth);
+      const custNeedMaintList = getCustomersNeedMaint(selectedMonth);
+      const newCustMonth = custInMonthList.length;
       const overdue = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) < 0).length;
       const dueToday = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) === 0).length;
       const soon = state.schedules.filter(s => s.status !== 'Hoàn thành' && s.status !== 'Đã hủy' && diffDays(s.expectedDate) > 0 && diffDays(s.expectedDate) <= state.settings.warnDaysBefore).length;
@@ -650,28 +590,49 @@
 
       el.innerHTML = `
         <div class="space-y-5">
+          <!-- Brand & Month Selector Banner -->
+          <div class="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-white p-0.5 shadow-lg shadow-sky-500/20 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="60" cy="60" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="5"/>
+                  <path d="M18 52 C32 50, 42 56, 48 68 C36 62, 26 60, 18 52Z" fill="#0284c7"/>
+                  <path d="M22 68 C38 60, 48 64, 54 74 C40 72, 28 74, 22 68Z" fill="#0ea5e9"/>
+                  <text x="16" y="84" font-family="Be Vietnam Pro, sans-serif" font-size="8.5" font-weight="800" fill="#0c4a6e">HẰNG DUY</text>
+                  <text x="54" y="69" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="800" fill="#0369a1">Elizer</text>
+                </svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm sm:text-base">Báo cáo tổng quan ${formatMonthLabel(selectedMonth)}</div>
+                <div class="text-xs text-sky-200/70">Hằng Duy Elizer • Hệ thống CRM Chăm sóc Hậu mãi</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="text-xs text-sky-200/80 whitespace-nowrap">Xem theo tháng:</label>
+              <input type="month" value="${selectedMonth}" onchange="onMonthChange(this.value)" class="crm-input !w-auto !py-1.5 !text-xs font-semibold" />
+            </div>
+          </div>
+
           <!-- KPI Row -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="glass-panel p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                <span>Tổng khách hàng</span>
-                <span class="p-2 rounded-xl bg-blue-500/15 text-blue-400"><i data-lucide="users" class="w-4 h-4"></i></span>
+            <div class="glass-panel p-4 flex flex-col justify-between cursor-pointer hover:border-sky-400/50 transition" onclick="custFilter.tab='month';navigate('customers')">
+              <div class="flex items-center justify-between text-slate-300 text-xs font-medium">
+                <span>Khách trong tháng</span>
+                <span class="p-2 rounded-xl bg-sky-500/20 text-sky-300"><i data-lucide="user-check" class="w-4 h-4"></i></span>
               </div>
-              <div class="text-2xl sm:text-3xl font-bold mt-2">${totalCust}</div>
-              <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
-                <i data-lucide="trending-up" class="w-3 h-3"></i> +${newCustMonth} khách mới tháng 12
-              </div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2 text-sky-300">${newCustMonth}</div>
+              <div class="text-[11px] text-slate-300 mt-1">Tổng toàn hệ thống: ${totalCust} KH</div>
             </div>
-            <div class="glass-panel p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                <span>Thiết bị đang quản lý</span>
-                <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400"><i data-lucide="cpu" class="w-4 h-4"></i></span>
+            <div class="glass-panel p-4 flex flex-col justify-between cursor-pointer hover:border-amber-400/50 transition" onclick="custFilter.tab='maint';navigate('customers')">
+              <div class="flex items-center justify-between text-slate-300 text-xs font-medium">
+                <span>Cần thay bảo dưỡng</span>
+                <span class="p-2 rounded-xl bg-amber-500/20 text-amber-300"><i data-lucide="wrench" class="w-4 h-4"></i></span>
               </div>
-              <div class="text-2xl sm:text-3xl font-bold mt-2">${totalDev}</div>
-              <div class="text-[11px] text-slate-400 mt-1">Tổng ${state.devices.length} máy trong hệ thống</div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2 text-amber-400">${custNeedMaintList.length}</div>
+              <div class="text-[11px] text-amber-200/80 mt-1">Khách đến hạn/quá hạn ${formatMonthLabel(selectedMonth)}</div>
             </div>
             <div class="glass-panel p-4 flex flex-col justify-between border-red-500/30">
-              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <div class="flex items-center justify-between text-slate-300 text-xs font-medium">
                 <span>Quá hạn / Hôm nay</span>
                 <span class="p-2 rounded-xl bg-red-500/15 text-red-400"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
               </div>
@@ -679,84 +640,53 @@
               <div class="text-[11px] text-red-300 mt-1">Cần ưu tiên liên hệ ngay</div>
             </div>
             <div class="glass-panel p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                <span>Sắp đến hạn (${state.settings.warnDaysBefore} ngày)</span>
-                <span class="p-2 rounded-xl bg-amber-500/15 text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              <div class="flex items-center justify-between text-slate-300 text-xs font-medium">
+                <span>Thiết bị hoạt động</span>
+                <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400"><i data-lucide="cpu" class="w-4 h-4"></i></span>
               </div>
-              <div class="text-2xl sm:text-3xl font-bold mt-2 text-amber-400">${soon}</div>
-              <div class="text-[11px] text-slate-400 mt-1">Nhắc khách đặt lịch sớm</div>
+              <div class="text-2xl sm:text-3xl font-bold mt-2">${totalDev}</div>
+              <div class="text-[11px] text-slate-400 mt-1">Sắp đến hạn: ${soon} lịch</div>
             </div>
           </div>
 
-          <!-- Task Status Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
-              <div class="w-2.5 h-10 rounded-full bg-slate-500"></div>
-              <div><div class="text-xs text-slate-400">Chưa liên hệ</div><div class="text-xl font-bold">${tNotContact}</div></div>
-            </div>
-            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
-              <div class="w-2.5 h-10 rounded-full bg-blue-500"></div>
-              <div><div class="text-xs text-slate-400">Đã đặt lịch</div><div class="text-xl font-bold">${tScheduled}</div></div>
-            </div>
-            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
-              <div class="w-2.5 h-10 rounded-full bg-amber-500"></div>
-              <div><div class="text-xs text-slate-400">Đang thực hiện</div><div class="text-xl font-bold">${tDoing}</div></div>
-            </div>
-            <div class="glass-card p-3.5 flex items-center gap-3 cursor-pointer hover:border-white/20" onclick="navigate('tasks')">
-              <div class="w-2.5 h-10 rounded-full bg-emerald-500"></div>
-              <div><div class="text-xs text-slate-400">Đã hoàn thành</div><div class="text-xl font-bold">${tDone}</div></div>
-            </div>
-          </div>
-
-          <!-- Chart + Alerts -->
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-            <div class="glass-panel p-4 sm:p-5 xl:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 class="font-bold text-sm sm:text-base">Thống kê lượt bảo dưỡng & doanh thu</h2>
-                  <p class="text-xs text-slate-400">6 tháng gần nhất (2026)</p>
-                </div>
-                ${!canViewRevenue() ? '<span class="badge-gray text-[11px] px-2.5 py-1 rounded-full">Ẩn doanh thu (quyền Nhân viên)</span>' : ''}
+          <!-- Monthly Summary Lists: Khách trong tháng & Cần thay bảo dưỡng -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-panel p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm flex items-center gap-1.5 text-sky-300"><i data-lucide="users" class="w-4 h-4"></i> Khách trong ${formatMonthLabel(selectedMonth)} (${custInMonthList.length})</h2>
+                <button onclick="custFilter.tab='month';navigate('customers')" class="text-xs text-sky-400 hover:underline">Xem tất cả</button>
               </div>
-              <div class="h-64 sm:h-72 relative"><canvas id="dashChart"></canvas></div>
-            </div>
-
-            <div class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <h2 class="font-bold text-sm flex items-center gap-1.5"><i data-lucide="bell-ring" class="w-4 h-4 text-red-400"></i> Cảnh báo bảo dưỡng</h2>
-                  <button onclick="navigate('schedules')" class="text-xs text-red-400 hover:underline">Xem tất cả</button>
-                </div>
-                <div class="space-y-2">
-                  ${alertScheds.length ? alertScheds.map(s => {
-                    const c = getCustomer(s.customerId);
-                    const d = getDevice(s.deviceId);
-                    const b = scheduleBadge(s);
-                    return `
-                      <div class="glass-card p-3 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                          <div class="font-semibold text-xs truncate">${c?.name || '—'} · ${s.item}</div>
-                          <div class="text-[11px] text-slate-400 truncate">${d?.model || ''} • Dự kiến: ${formatDate(s.expectedDate)}</div>
-                        </div>
-                        <span class="${b.cls} text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">${b.label}</span>
-                      </div>
-                    `;
-                  }).join('') : '<div class="text-xs text-slate-400">Không có lịch cảnh báo.</div>'}
-                </div>
-              </div>
-              <div class="pt-3 border-t border-white/10">
-                <div class="flex items-center justify-between mb-2">
-                  <h2 class="font-bold text-sm flex items-center gap-1.5"><i data-lucide="package-x" class="w-4 h-4 text-amber-400"></i> Cảnh báo tồn kho thấp</h2>
-                  <button onclick="navigate('inventory')" class="text-xs text-amber-400 hover:underline">Kho vật tư</button>
-                </div>
-                <div class="space-y-1.5">
-                  ${lowStock.map(i => `
-                    <div class="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
-                      <span class="truncate pr-2">${i.name}</span>
-                      <span class="text-amber-400 font-semibold shrink-0">Còn ${i.stock} ${i.unit}</span>
+              <div class="space-y-2 max-h-56 overflow-y-auto">
+                ${custInMonthList.map(c => `
+                  <div class="glass-card p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0 cursor-pointer" onclick="openCustomerDrawer('${c.id}')">
+                      <div class="font-semibold text-xs truncate">${c.name} <span class="text-sky-400 font-mono">(${c.id})</span></div>
+                      <div class="text-[11px] text-slate-400 truncate">${c.phone} · Lắp: ${formatDate(c.installDate)} · ${c.area}</div>
                     </div>
-                  `).join('') || '<div class="text-xs text-slate-400">Tồn kho ổn định.</div>'}
-                </div>
+                    <a href="${getGoogleMapsUrl(c)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-semibold shrink-0 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Maps</a>
+                  </div>
+                `).join('') || '<div class="text-xs text-slate-400 py-3">Không có khách mới trong tháng này.</div>'}
+              </div>
+            </div>
+
+            <div class="glass-panel p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm flex items-center gap-1.5 text-amber-300"><i data-lucide="wrench" class="w-4 h-4"></i> Cần thay bảo dưỡng (${custNeedMaintList.length})</h2>
+                <button onclick="custFilter.tab='maint';navigate('customers')" class="text-xs text-amber-400 hover:underline">Xem tất cả</button>
+              </div>
+              <div class="space-y-2 max-h-56 overflow-y-auto">
+                ${custNeedMaintList.map(c => {
+                  const sList = state.schedules.filter(s => s.customerId === c.id && s.status !== 'Hoàn thành' && s.status !== 'Đã hủy');
+                  return `
+                    <div class="glass-card p-3 flex items-center justify-between gap-2">
+                      <div class="min-w-0 cursor-pointer" onclick="openCustomerDrawer('${c.id}')">
+                        <div class="font-semibold text-xs truncate">${c.name} <span class="text-amber-400 font-mono">(${c.id})</span></div>
+                        <div class="text-[11px] text-slate-400 truncate">${sList.map(s => s.item).join(', ')} · ${c.phone}</div>
+                      </div>
+                      <a href="${getGoogleMapsUrl(c)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-semibold shrink-0 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Maps</a>
+                    </div>
+                  `;
+                }).join('') || '<div class="text-xs text-slate-400 py-3">Không có khách cần thay bảo dưỡng trong tháng này.</div>'}
               </div>
             </div>
           </div>
@@ -837,19 +767,48 @@
     // -------------------------------------------------------------------------
     // 3.2. CUSTOMERS
     // -------------------------------------------------------------------------
-    let custFilter = { q: '', area: '', water: '', status: '' };
-    function renderCustomers(el) {
-      const areas = [...new Set(state.customers.map(c => c.area))];
-      const list = state.customers.filter(c => {
+    let custFilter = { q: '', area: '', water: '', status: '', tab: 'all' };
+    function getFilteredCustomers() {
+      const maintIds = getCustomerIdsNeedMaintInMonth(selectedMonth);
+      return state.customers.filter(c => {
+        const matchTab = custFilter.tab === 'all'
+          || (custFilter.tab === 'month' && (c.installDate || '').startsWith(selectedMonth))
+          || (custFilter.tab === 'maint' && maintIds.has(c.id));
         const matchQ = !custFilter.q || `${c.id} ${c.name} ${c.phone} ${c.address}`.toLowerCase().includes(custFilter.q.toLowerCase());
         const matchA = !custFilter.area || c.area === custFilter.area;
         const matchW = !custFilter.water || c.waterSource === custFilter.water;
         const matchS = !custFilter.status || c.status === custFilter.status;
-        return matchQ && matchA && matchW && matchS;
+        return matchTab && matchQ && matchA && matchW && matchS;
       });
+    }
+    function renderCustomers(el) {
+      const areas = [...new Set(state.customers.map(c => c.area))];
+      const allCount = state.customers.length;
+      const monthCount = getCustomersInMonth(selectedMonth).length;
+      const maintCount = getCustomersNeedMaint(selectedMonth).length;
+      const list = getFilteredCustomers();
 
       el.innerHTML = `
         <div class="space-y-4">
+          <!-- Month Selector & Quick Filter Tabs -->
+          <div class="glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="custFilter.tab='all';renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${custFilter.tab==='all' ? 'bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/25' : 'bg-elevated border-white/10 text-slate-300 hover:border-sky-400/50'}">
+                Tất cả <span class="ml-1 opacity-85">(${allCount})</span>
+              </button>
+              <button onclick="custFilter.tab='month';renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${custFilter.tab==='month' ? 'bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/25' : 'bg-elevated border-white/10 text-slate-300 hover:border-sky-400/50'}">
+                Khách trong tháng <span class="ml-1 opacity-85">(${monthCount})</span>
+              </button>
+              <button onclick="custFilter.tab='maint';renderCustomers(document.getElementById('mainContent'));lucide.createIcons();" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${custFilter.tab==='maint' ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/25' : 'bg-elevated border-white/10 text-amber-300 hover:border-amber-400/50'}">
+                Cần thay bảo dưỡng <span class="ml-1 opacity-85">(${maintCount})</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="text-xs text-sky-200/80 whitespace-nowrap">Tháng:</label>
+              <input type="month" value="${selectedMonth}" onchange="onMonthChange(this.value)" class="crm-input !w-auto !py-1.5 !text-xs font-semibold" />
+            </div>
+          </div>
+
           <div class="glass-panel p-4 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1">
               <div class="relative">
@@ -912,6 +871,7 @@
                         <td class="p-3.5"><span class="badge-active px-2 py-0.5 rounded-full font-semibold">${devCount} máy</span></td>
                         <td class="p-3.5"><span class="${c.status==='Đang hoạt động'?'badge-done':c.status==='Mới lắp đặt'?'badge-active':'badge-gray'} px-2 py-0.5 rounded-full">${c.status}</span></td>
                         <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                          <a href="${getGoogleMapsUrl(c)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25" title="Chỉ đường Google Maps"><i data-lucide="map-pin" class="w-4 h-4"></i></a>
                           <button onclick="openCustomerDrawer('${c.id}')" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10" title="Xem hồ sơ"><i data-lucide="eye" class="w-4 h-4"></i></button>
                           <button onclick="openModal('customer','${c.id}')" class="p-1.5 rounded-lg bg-elevated hover:bg-white/10" title="Sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                           ${canDelete() ? `<button onclick="deleteCustomer('${c.id}')" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
@@ -943,10 +903,24 @@
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                       <a href="tel:${c.phone}" class="flex-1 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Gọi</a>
+                      <a href="${getGoogleMapsUrl(c)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 rounded-xl bg-blue-500/15 text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Maps</a>
                       <button onclick="openCustomerDrawer('${c.id}')" class="flex-1 py-2 rounded-xl bg-elevated border border-white/10 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Hồ sơ</button>
                       <button onclick="openModal('customer','${c.id}')" class="p-2 rounded-xl bg-elevated border border-white/10"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                     </div>
-                  </div>
+            <div class="flex justify-between items-start gap-2">
+              <span class="text-slate-400 shrink-0">Địa chỉ:</span>
+              <div class="text-right max-w-[68%]">
+                <div>${c.address}</div>
+                <a href="${getGoogleMapsUrl(c)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 font-semibold text-[11px]">
+                  <i data-lucide="map-pin" class="w-3 h-3"></i> Chỉ đường Google Maps
+                </a>
+              </div>
+            </div>
+            <div class="flex justify-between"><span class="text-slate-400">Công trình / Nguồn nước:</span><span>${c.propertyType} · ${c.waterSource}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Ghi chú nước:</span><span class="text-right max-w-[65%]">${c.waterNote || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Lắp đặt / Bàn giao:</span><span>${formatDate(c.installDate)} / ${formatDate(c.handoverDate)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Nhân viên:</span><span>TV: ${c.consultant} | KT: ${c.technician}</span></div>
+          </div>
                 `;
               }).join('') || `<div class="p-8 text-center text-xs text-slate-400">Không tìm thấy khách hàng phù hợp.</div>`}
             </div>
@@ -956,9 +930,11 @@
     }
 
     function exportCustomersCSV() {
-      exportCSV('Elizer_KhachHang.csv',
+      const list = getFilteredCustomers();
+      const tabLabel = custFilter.tab === 'month' ? 'KhachTrongThang' : custFilter.tab === 'maint' ? 'CanThayBaoDuong' : 'TatCa';
+      exportCSV(`Elizer_KhachHang_${tabLabel}_${selectedMonth}.csv`,
         ['Mã KH','Họ tên','SĐT','Zalo','Địa chỉ','Khu vực','Công trình','Nguồn nước','Ngày lắp','Trạng thái'],
-        state.customers.map(c => [c.id,c.name,c.phone,c.zalo,c.address,c.area,c.propertyType,c.waterSource,c.installDate,c.status])
+        list.map(c => [c.id,c.name,c.phone,c.zalo,c.address,c.area,c.propertyType,c.waterSource,c.installDate,c.status])
       );
     }
 
@@ -1015,12 +991,20 @@
           <div>
             <h4 class="font-bold text-sm mb-2">Lịch sử dịch vụ (${hist.length})</h4>
             <div class="space-y-2">
-              ${hist.map(h => `
-                <div class="glass-card p-3">
-                  <div class="flex justify-between font-semibold"><span>${h.id} · ${h.item}</span><span class="text-emerald-400">${formatVND(h.total)}</span></div>
-                  <div class="text-slate-400 mt-0.5">${formatDate(h.date)} · ${h.after}</div>
-                </div>
-              `).join('') || '<div class="text-slate-400">Chưa có lịch sử dịch vụ.</div>'}
+              ${hist.map(h => {
+                const nb = (h.imagesBefore || []).length;
+                const na = (h.imagesAfter || []).length;
+                return `
+                  <div class="glass-card p-3 space-y-1.5">
+                    <div class="flex justify-between font-semibold"><span>${h.id} · ${h.item}</span><span class="text-emerald-400">${formatVND(h.total)}</span></div>
+                    <div class="text-slate-400">${formatDate(h.date)} · ${h.conditionAfter || h.after}</div>
+                    <div class="flex items-center justify-between pt-1">
+                      <span class="text-[11px] text-sky-300/90">${nb} ảnh trước · ${na} ảnh sau</span>
+                      <button onclick="openServiceReportModal('${h.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 text-[11px] font-semibold">Xem báo cáo & ảnh</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<div class="text-slate-400">Chưa có lịch sử dịch vụ.</div>'}
             </div>
           </div>
         </div>
@@ -1184,16 +1168,16 @@
             </div>
             <!-- Mobile Card View -->
             <div class="md:hidden divide-y divide-white/10">
-              ${sorted.map(s => {
-                const c = getCustomer(s.customerId);
-                const d = getDevice(s.deviceId);
-                const b = scheduleBadge(s);
-                return `
-                  <div class="p-4 space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="font-bold text-sm">${s.item}</div>
-                        <div class="text-xs text-slate-400 mt-0.5">${c?.name || '—'} · ${d?.model || ''} (${d?.id || ''})</div>
+                      <div class="space-y-1.5">
+                        ${jobs.map(j => {
+                          const c = getCustomer(j.customerId);
+                          const mapUrl = c ? getGoogleMapsUrl(c) : '#';
+                          return `<div class="text-[11px] p-2 rounded-lg bg-obsidian border border-white/5 space-y-1">
+                            <div class="font-medium truncate">${j.item}</div>
+                            <div class="text-slate-400 truncate">${c?.name || ''} · ${j.status}</div>
+                            ${c ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-blue-400 hover:underline font-medium"><i data-lucide="map-pin" class="w-3 h-3"></i> Chỉ đường</a>` : ''}
+                          </div>`;
+                        }).join('') || '<div class="text-[11px] text-slate-500 italic">Trống lịch</div>'}
                       </div>
                       <span class="${b.cls} text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">${b.label}</span>
                     </div>
@@ -1232,15 +1216,15 @@
           <div class="glass-panel overflow-hidden">
             <!-- Desktop Table -->
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full min-w-[760px] text-left text-xs">
+              <table class="w-full min-w-[780px] text-left text-xs">
                 <thead class="bg-elevated text-slate-400 uppercase tracking-wider text-[10px]">
                   <tr>
                     <th class="p-3.5">Mã phiếu</th>
                     <th class="p-3.5">Ngày / Kỹ thuật viên</th>
                     <th class="p-3.5">Khách hàng / Thiết bị</th>
-                    <th class="p-3.5">Hạng mục & Kết quả</th>
+                    <th class="p-3.5">Hiện trạng & Kết quả</th>
                     <th class="p-3.5 text-right">Tổng tiền</th>
-                    <th class="p-3.5 text-center">Trạng thái</th>
+                    <th class="p-3.5 text-center">Báo cáo / Ảnh</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-white/5">
@@ -1248,14 +1232,24 @@
                     const c = getCustomer(s.customerId);
                     const d = getDevice(s.deviceId);
                     const st = getStaff(s.staffId);
+                    const nb = (s.imagesBefore || []).length;
+                    const na = (s.imagesAfter || []).length;
                     return `
                       <tr class="hover:bg-white/[0.02]">
-                        <td class="p-3.5 font-mono text-red-400 font-semibold whitespace-nowrap">${s.id}</td>
+                        <td class="p-3.5 font-mono text-sky-400 font-semibold whitespace-nowrap">${s.id}</td>
                         <td class="p-3.5 whitespace-nowrap"><div>${formatDate(s.date)}</div><div class="text-slate-400">${st?.name || '—'}</div></td>
                         <td class="p-3.5"><div class="font-semibold">${c?.name || '—'}</div><div class="text-slate-400">${d?.model || ''}</div></td>
-                        <td class="p-3.5"><div>${s.item}</div><div class="text-slate-400">${s.after} (${s.metrics || ''})</div></td>
+                        <td class="p-3.5 max-w-[260px]">
+                          <div class="font-medium">${s.item}</div>
+                          <div class="text-slate-400 truncate">${s.conditionAfter || s.after}</div>
+                          <div class="text-[11px] text-sky-300/80 mt-0.5">${nb} ảnh trước · ${na} ảnh sau</div>
+                        </td>
                         <td class="p-3.5 text-right font-semibold text-emerald-400 whitespace-nowrap">${formatVND(s.total)}</td>
-                        <td class="p-3.5 text-center"><span class="badge-done px-2.5 py-0.5 rounded-full whitespace-nowrap inline-block">${s.status}</span></td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                          <button onclick="openServiceReportModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 font-semibold inline-flex items-center gap-1">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Xem báo cáo & ảnh
+                          </button>
+                        </td>
                       </tr>
                     `;
                   }).join('')}
@@ -1268,19 +1262,27 @@
                 const c = getCustomer(s.customerId);
                 const d = getDevice(s.deviceId);
                 const st = getStaff(s.staffId);
+                const nb = (s.imagesBefore || []).length;
+                const na = (s.imagesAfter || []).length;
                 return `
-                  <div class="p-4 space-y-2">
+                  <div class="p-4 space-y-2.5">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
-                        <div class="text-[11px] font-mono text-red-400 font-semibold">${s.id} · ${formatDate(s.date)}</div>
+                        <div class="text-[11px] font-mono text-sky-400 font-semibold">${s.id} · ${formatDate(s.date)}</div>
                         <div class="font-bold text-sm truncate">${c?.name || '—'}</div>
                         <div class="text-xs text-slate-400">${s.item} (${d?.model || '—'})</div>
                       </div>
                       <span class="text-sm font-bold text-emerald-400 whitespace-nowrap shrink-0">${formatVND(s.total)}</span>
                     </div>
-                    <div class="text-xs text-slate-300 bg-obsidian px-3 py-2 rounded-xl border border-white/5">
-                      <div>${s.after}</div>
-                      <div class="text-slate-400 mt-0.5">KT: ${st?.name || '—'} · ${s.metrics || ''}</div>
+                    <div class="text-xs text-slate-300 bg-obsidian px-3 py-2 rounded-xl border border-white/5 space-y-1">
+                      <div>${s.conditionAfter || s.after}</div>
+                      <div class="text-slate-400">KT: ${st?.name || '—'} · ${s.metrics || ''}</div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                      <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-medium">${nb} ảnh trước · ${na} ảnh sau</span>
+                      <button onclick="openServiceReportModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 hover:bg-sky-500/30 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i> Xem báo cáo & ảnh
+                      </button>
                     </div>
                   </div>
                 `;
@@ -1289,6 +1291,137 @@
           </div>
         </div>
       `;
+    }
+
+    // -------------------------------------------------------------------------
+    // CONDITION REPORT & LIGHTBOX HELPERS
+    // -------------------------------------------------------------------------
+    let tempImagesBefore = [];
+    let tempImagesAfter = [];
+
+    function compressImageFile(file, maxSize = 1000, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleServiceImageUpload(input, group) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const dataUrl = await compressImageFile(f, 1000, 0.7);
+          if (group === 'before') tempImagesBefore.push(dataUrl);
+          else tempImagesAfter.push(dataUrl);
+        } catch (err) {
+          toast('Không thể đọc một số tệp ảnh.', 'error');
+        }
+      }
+      input.value = '';
+      renderServiceImagePreviews(group);
+    }
+
+    function removeTempServiceImage(group, idx) {
+      if (group === 'before') tempImagesBefore.splice(idx, 1);
+      else tempImagesAfter.splice(idx, 1);
+      renderServiceImagePreviews(group);
+    }
+
+    function renderServiceImagePreviews(group) {
+      const arr = group === 'before' ? tempImagesBefore : tempImagesAfter;
+      const el = document.getElementById(group === 'before' ? 'previewBefore' : 'previewAfter');
+      if (!el) return;
+      el.innerHTML = arr.map((src, i) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-sky-400/25 bg-obsidian shrink-0 group">
+          <img src="${src}" class="w-full h-full object-cover cursor-pointer" onclick="openLightbox('${src}')" />
+          <button type="button" onclick="removeTempServiceImage('${group}', ${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 text-white text-xs font-bold flex items-center justify-center leading-none shadow">×</button>
+        </div>
+      `).join('');
+    }
+
+    function openLightbox(src) {
+      const img = document.getElementById('lightboxImg');
+      const bd = document.getElementById('lightboxBackdrop');
+      if (!img || !bd) return;
+      img.src = src;
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const bd = document.getElementById('lightboxBackdrop');
+      if (!bd) return;
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    function openServiceReportModal(serviceId) {
+      const s = state.services.find(x => x.id === serviceId);
+      if (!s) return;
+      const c = getCustomer(s.customerId);
+      const d = getDevice(s.deviceId);
+      const st = getStaff(s.staffId);
+      const imgsB = s.imagesBefore || [];
+      const imgsA = s.imagesAfter || [];
+      const renderGallery = (arr) => arr.length
+        ? `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 mt-2">
+            ${arr.map(src => `<img src="${src}" onclick="openLightbox('${src}')" class="w-full h-24 object-cover rounded-xl border border-sky-400/20 cursor-pointer hover:opacity-90 transition" />`).join('')}
+           </div>`
+        : `<div class="text-[11px] text-slate-400 italic mt-1">Chưa có hình ảnh.</div>`;
+
+      openCustomModal(`
+        <div class="p-4 border-b border-white/10 flex justify-between items-center">
+          <div>
+            <div class="text-[11px] font-mono text-sky-400">${s.id} · ${formatDate(s.date)}</div>
+            <h3 class="font-bold text-base">Báo cáo hiện trạng & Hình ảnh</h3>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-4 text-xs">
+          <div class="glass-card p-3 space-y-1">
+            <div><span class="text-slate-400">Khách hàng:</span> <strong>${c?.name || '—'}</strong> (${c?.phone || ''})</div>
+            <div><span class="text-slate-400">Thiết bị:</span> ${d?.model || '—'} · <span class="text-slate-400">Hạng mục:</span> ${s.item}</div>
+            <div><span class="text-slate-400">Kỹ thuật viên:</span> ${st?.name || '—'} · <span class="text-slate-400">Thông số:</span> ${s.metrics || '—'}</div>
+          </div>
+
+          <div class="glass-card p-3.5 border-amber-400/25">
+            <div class="font-bold text-amber-300 text-xs mb-1">1. Trước khi thay / bảo dưỡng (${imgsB.length} ảnh)</div>
+            <p class="text-slate-200 whitespace-pre-line">${s.conditionBefore || s.before || 'Không có ghi chú hiện trạng trước.'}</p>
+            ${renderGallery(imgsB)}
+          </div>
+
+          <div class="glass-card p-3.5 border-emerald-400/25">
+            <div class="font-bold text-emerald-300 text-xs mb-1">2. Sau khi thay / hoàn thành (${imgsA.length} ảnh)</div>
+            <p class="text-slate-200 whitespace-pre-line">${s.conditionAfter || s.after || 'Không có ghi chú hiện trạng sau.'}</p>
+            ${renderGallery(imgsA)}
+          </div>
+        </div>
+      `);
     }
 
     // -------------------------------------------------------------------------
@@ -1459,12 +1592,12 @@
     function openModal(type, id = null, preCustId = null) {
       if (type === 'customer') {
         const c = id ? getCustomer(id) : null;
-        openCustomModal(`
-          <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">${c?'Sửa khách hàng '+c.id:'Thêm khách hàng mới'}</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-          <form onsubmit="saveCustomer(event,'${id||''}')" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div><label class="block text-slate-400 mb-1">Họ tên *</label><input name="name" required value="${c?.name||''}" class="crm-input"/></div>
-            <div><label class="block text-slate-400 mb-1">Số điện thoại chính *</label><input name="phone" required value="${c?.phone||''}" class="crm-input"/></div>
-            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Địa chỉ đầy đủ *</label><input name="address" required value="${c?.address||''}" class="crm-input"/></div>
+            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Địa chỉ đầy đủ *</label><input name="address" required value="${c?.address||''}" placeholder="VD: Số 12, Đường Hồ Xuân Hương, P. Trường Sơn, TP. Sầm Sơn, Thanh Hóa" class="crm-input"/></div>
+            <div class="sm:col-span-2">
+              <label class="block text-slate-400 mb-1">Link Google Maps / Tọa độ (tùy chọn)</label>
+              <input name="mapUrl" value="${c?.mapUrl||''}" placeholder="Dán link Google Maps hoặc tọa độ (vd: 19.742, 105.901)" class="crm-input"/>
+              <p class="text-[11px] text-slate-400 mt-1">Để trống hệ thống sẽ tự mở Google Maps theo địa chỉ đã nhập phía trên.</p>
+            </div>
             <div><label class="block text-slate-400 mb-1">Khu vực</label><input name="area" value="${c?.area||'TP Thanh Hóa'}" class="crm-input"/></div>
             <div><label class="block text-slate-400 mb-1">Loại công trình</label><select name="propertyType" class="crm-input">${['Nhà phố','Biệt thự','Chung cư','Cơ quan','Khác'].map(p=>`<option ${c?.propertyType===p?'selected':''}>${p}</option>`).join('')}</select></div>
             <div><label class="block text-slate-400 mb-1">Nguồn nước</label><select name="waterSource" class="crm-input">${['Nước máy','Nước giếng khoan','Nước bể','Khác'].map(w=>`<option ${c?.waterSource===w?'selected':''}>${w}</option>`).join('')}</select></div>
@@ -1497,6 +1630,8 @@
           </div>
         `);
       } else if (type === 'quickService') {
+        tempImagesBefore = [];
+        tempImagesAfter = [];
         openCustomModal(`
           <div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 class="font-bold">Tạo phiếu dịch vụ hoàn thành</h3><button onclick="closeModal()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
           <form onsubmit="saveServiceOrder(event)" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1507,7 +1642,32 @@
             <div><label class="block text-slate-400 mb-1">Số lượng vật tư</label><input type="number" name="qty" min="0" value="1" class="crm-input"/></div>
             <div><label class="block text-slate-400 mb-1">Phí nhân công (đ)</label><input type="number" name="labor" value="200000" class="crm-input"/></div>
             <div><label class="block text-slate-400 mb-1">Thông số sau KT (TDS/pH)</label><input name="metrics" value="TDS: 75 | pH: 7.2" class="crm-input"/></div>
-            <div class="sm:col-span-2"><label class="block text-slate-400 mb-1">Kết quả sau bảo dưỡng</label><input name="after" required value="Hệ thống vận hành ổn định" class="crm-input"/></div>
+
+            <!-- Báo cáo hiện trạng & Hình ảnh thực tế -->
+            <div class="sm:col-span-2 glass-card p-3.5 space-y-3 border-sky-400/25">
+              <div class="font-bold text-sky-300 text-xs flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4"></i> Báo cáo hiện trạng & Hình ảnh thực tế
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Tình trạng trước khi thay / bảo dưỡng</label>
+                <textarea name="conditionBefore" rows="2" placeholder="VD: Lõi PP bám cặn vàng, áp lực nước yếu, rò rỉ van..." class="crm-input"></textarea>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Ảnh hiện trạng trước (chụp hoặc chọn nhiều ảnh)</label>
+                <input type="file" accept="image/*" multiple onchange="handleServiceImageUpload(this, 'before')" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-500/20 file:text-sky-300 file:font-semibold hover:file:bg-sky-500/30" />
+                <div id="previewBefore" class="flex flex-wrap gap-2 mt-2"></div>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Tình trạng sau khi thay / hoàn thành *</label>
+                <textarea name="conditionAfter" rows="2" required placeholder="VD: Đã thay mới, xả khí sạch, áp lực ổn định, không rò rỉ..." class="crm-input">Hệ thống vận hành ổn định, đã xả khí sạch, không rò rỉ.</textarea>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Ảnh sau khi thay lõi (chụp hoặc chọn nhiều ảnh)</label>
+                <input type="file" accept="image/*" multiple onchange="handleServiceImageUpload(this, 'after')" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:font-semibold hover:file:bg-emerald-500/30" />
+                <div id="previewAfter" class="flex flex-wrap gap-2 mt-2"></div>
+              </div>
+            </div>
+
             <div class="sm:col-span-2 flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-elevated">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-crimson text-white font-semibold">Lưu & Trừ kho</button></div>
           </form>
         `);
@@ -1611,13 +1771,23 @@
       const newId = 'PDV-' + String(state.services.length + 1).padStart(4, '0');
       const custId = fd.get('customerId');
       const dev = state.devices.find(d => d.customerId === custId);
+      const conditionBefore = String(fd.get('conditionBefore') || '').trim();
+      const conditionAfter = String(fd.get('conditionAfter') || 'Hệ thống vận hành ổn định').trim();
       state.services.unshift({
         id: newId, date: isoDate(0), customerId: custId, deviceId: dev?.id || '', staffId: fd.get('staffId'),
-        item: fd.get('item'), materials, labor, total: labor + matCost, before: '', after: fd.get('after'),
+        item: fd.get('item'), materials, labor, total: labor + matCost,
+        before: conditionBefore,
+        after: conditionAfter,
+        conditionBefore,
+        conditionAfter,
+        imagesBefore: [...tempImagesBefore],
+        imagesAfter: [...tempImagesAfter],
         metrics: fd.get('metrics'), status: 'Hoàn thành', confirmed: true
       });
+      tempImagesBefore = [];
+      tempImagesAfter = [];
       addLog(`Tạo phiếu dịch vụ ${newId} (${formatVND(labor + matCost)})`);
-      closeModal(); renderSidebar(); renderPage(); toast(`Đã tạo phiếu ${newId} & tự động trừ kho!`);
+      closeModal(); renderSidebar(); renderPage(); toast(`Đã tạo phiếu ${newId} kèm báo cáo hiện trạng & tự động trừ kho!`);
     }
 
     function saveSchedule(e) {
